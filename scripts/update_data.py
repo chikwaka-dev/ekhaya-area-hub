@@ -83,7 +83,7 @@ def parse_rss(xml_bytes, query, area_name):
     return items
 
 
-def fetch_rss_queries(queries, area_name, label, kind="News"):
+def fetch_rss_queries(queries, area_name, label, kind="News", area_obj=None):
     """queries: list of (search text sent to Google News, short label kept with each item)."""
     found, errors = [], []
     for raw, q in queries:
@@ -92,7 +92,8 @@ def fetch_rss_queries(queries, area_name, label, kind="News"):
         try:
             for it in parse_rss(get(url), q, area_name):
                 it["kind"] = kind
-                found.append(it)
+                if relevant(it, area_obj or {}, kind):
+                    found.append(it)
         except Exception as e:  # keep going; old items are kept below
             errors.append("%s '%s': %s" % (label, q, e))
         time.sleep(PAUSE)
@@ -100,7 +101,7 @@ def fetch_rss_queries(queries, area_name, label, kind="News"):
 
 
 def fetch_news(area):
-    return fetch_rss_queries([('"%s"' % q, q) for q in area.get("news", [])], area["name"], "news")
+    return fetch_rss_queries([('"%s"' % q, q) for q in area.get("news", [])], area["name"], "news", "News", area)
 
 
 def place_names(area):
@@ -109,13 +110,36 @@ def place_names(area):
 
 def fetch_opps(area):
     qs = [('"%s" %s when:60d' % (n, OPP_WORDS), n) for n in place_names(area)]
-    return fetch_rss_queries(qs, area["name"], "opportunities", "Opportunity")
+    return fetch_rss_queries(qs, area["name"], "opportunities", "Opportunity", area)
 
 
 def fetch_health(area):
     qs = [('"%s" %s when:60d' % (n, HEALTH_WORDS), n) for n in place_names(area)]
     qs += [(q + " when:30d", "Zimbabwe") for q in NATIONAL_HEALTH]
-    return fetch_rss_queries(qs, area["name"], "health", "Health")
+    return fetch_rss_queries(qs, area["name"], "health", "Health", area)
+
+
+OPP_RE = re.compile(r"vacanc|\bjobs?\b|hiring|recruit|tender|invest|grant|fund|scholarship|bursar|opportunit|business|entrepreneur|loan|employ|market|project|venture|expo|trade|mining|mine\b", re.I)
+HEALTH_RE = re.compile(r"cholera|malaria|typhoid|measles|mpox|anthrax|outbreak|health|vaccin|immunis|bilharzia|disease|clinic|hospital|diarrh|covid|polio|rabies|tuberculosis|\bTB\b|\bHIV\b|epidemic|cases", re.I)
+ZIM_RE = re.compile(r"zimbabwe|\bzim\b|harare|bulawayo|mashonaland|matabeleland|manicaland|masvingo|midlands|mutare|gweru|\bMoHCC\b", re.I)
+ZIM_SOURCES = re.compile(r"herald|newsday|chronicle|sunday mail|zbc|pindula|zimlive|newzimbabwe|new zimbabwe|263chat|nehanda|zimeye|bulawayo24|zimbabwe|zim|h-metro|manica post|techzim|heart and soul|kubatana", re.I)
+GENERIC_PLACE = re.compile(r"^(primary|secondary|high)?\s*(school|clinic|hospital|pharmacy)$", re.I)
+
+
+def relevant(it, area, kind):
+    """Drop headlines that only matched by accident (another country, a namesake, the wrong topic)."""
+    title = it.get("title") or ""
+    for term in area.get("exclude", []):
+        if term.lower() in title.lower():
+            return False
+    if kind == "Opportunity":
+        return bool(OPP_RE.search(title))
+    if kind == "Health":
+        if not HEALTH_RE.search(title):
+            return False
+        if it.get("query") == "Zimbabwe":
+            return bool(ZIM_RE.search(title) or ZIM_SOURCES.search(it.get("source") or ""))
+    return True
 
 
 def merge_news(old, new, days=KEEP_DAYS):
@@ -199,7 +223,7 @@ def overpass(query):
                 return json.loads(r.read())
         except Exception as e:
             last = e
-            time.sleep(PAUSE)
+            time.sleep(PAUSE * 5)   # busy servers ask for a break before the next try
     raise last
 
 
@@ -232,6 +256,7 @@ def fetch_places(area):
     osm_name = area.get("osmArea")
     out, errors = {"schools": [], "health": []}, []
     data = None
+    time.sleep(PAUSE * 3)   # the map servers limit how often one user can ask
     try:
         if osm_name:
             q_area = ('[out:json][timeout:90];area["boundary"="administrative"]["name"~"^%s( District)?$"]->.a;(%s);out center tags;'
@@ -250,7 +275,7 @@ def fetch_places(area):
     for el in data.get("elements", []):
         t = el.get("tags") or {}
         name = (t.get("name") or t.get("name:en") or "").strip()
-        if not name or HIDE_PLACES.search(name):
+        if not name or HIDE_PLACES.search(name) or GENERIC_PLACE.match(name):
             continue
         group, kind = classify(t)
         if not group:
@@ -305,15 +330,15 @@ def main():
             "area": area["id"],
             "name": area["name"],
             "updated": now_iso(),
-            "news": merge_news(old.get("news", []), news),
+            "news": [i for i in merge_news(old.get("news", []), news) if relevant(i, area, "News")],
             "newsUpdated": now_iso() if news else old.get("newsUpdated"),
             "research": research or old.get("research", []),
             "researchUpdated": now_iso() if research else old.get("researchUpdated"),
             "weather": weather or old.get("weather"),
             "weatherUpdated": now_iso() if weather else old.get("weatherUpdated"),
-            "opps": merge_news(old.get("opps", []), opps, ALERT_DAYS)[:80],
+            "opps": [i for i in merge_news(old.get("opps", []), opps, ALERT_DAYS) if relevant(i, area, "Opportunity")][:80],
             "oppsUpdated": now_iso() if opps or not e4 else old.get("oppsUpdated"),
-            "health": merge_news(old.get("health", []), health, ALERT_DAYS)[:80],
+            "health": [i for i in merge_news(old.get("health", []), health, ALERT_DAYS) if relevant(i, area, "Health")][:80],
             "healthUpdated": now_iso() if health or not e5 else old.get("healthUpdated"),
             "places": places,
             "placesUpdated": old.get("placesUpdated"),

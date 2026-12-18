@@ -236,6 +236,17 @@ const alertNames = a => a.alertNames || (a.news || [a.name]).slice(0, 2);
 const liveNews = a => liveRss(a, a.news.map(q => ['"' + q + '"', q]), 'News');
 const liveOpps = a => liveRss(a, alertNames(a).map(n => [`"${n}" ${OPP_WORDS} when:60d`, n]), 'Opportunity');
 const liveHealth = a => liveRss(a, [...alertNames(a).map(n => [`"${n}" ${HEALTH_WORDS} when:60d`, n]), ...NATIONAL_HEALTH.map(q => [q + ' when:30d', 'Zimbabwe'])], 'Health');
+const OPP_RE = /vacanc|\bjobs?\b|hiring|recruit|tender|invest|grant|fund|scholarship|bursar|opportunit|business|entrepreneur|loan|employ|market|project|venture|expo|trade|mining|mine\b/i;
+const HEALTH_RE = /cholera|malaria|typhoid|measles|mpox|anthrax|outbreak|health|vaccin|immunis|bilharzia|disease|clinic|hospital|diarrh|covid|polio|rabies|tuberculosis|\bTB\b|\bHIV\b|epidemic|cases/i;
+const ZIM_RE = /zimbabwe|\bzim\b|harare|bulawayo|mashonaland|matabeleland|manicaland|masvingo|midlands|mutare|gweru|\bMoHCC\b/i;
+const ZIM_SOURCES = /herald|newsday|chronicle|sunday mail|zbc|pindula|zimlive|newzimbabwe|new zimbabwe|263chat|nehanda|zimeye|bulawayo24|zimbabwe|zim|h-metro|manica post|techzim|heart and soul|kubatana/i;
+function relevant(it, a, kind) {
+  const t = it.title || '';
+  if ((a.exclude || []).some(x => t.toLowerCase().includes(x.toLowerCase()))) return false;
+  if (kind === 'Opportunity') return OPP_RE.test(t);
+  if (kind === 'Health') return HEALTH_RE.test(t) && (it.query !== 'Zimbabwe' || ZIM_RE.test(t) || ZIM_SOURCES.test(it.source || ''));
+  return true;
+}
 async function liveRss(a, queries, kind) {
   const jobs = queries.map(([raw, q]) => {
     const rss = `https://news.google.com/rss/search?q=${encodeURIComponent(raw)}&hl=en-ZW&gl=ZW&ceid=ZW:en`;
@@ -246,7 +257,7 @@ async function liveRss(a, queries, kind) {
       })).catch(() => null);
   });
   const res = await Promise.all(jobs);
-  return res.every(r => r === null) ? null : res.flat().filter(Boolean);
+  return res.every(r => r === null) ? null : res.flat().filter(Boolean).filter(i => relevant(i, a, kind));
 }
 
 function placeKind(t) {
@@ -301,8 +312,8 @@ async function refreshArea(a, force) {
     if (snap.newsUpdated && (!c.newsT || Date.parse(snap.newsUpdated) > c.newsT)) c.newsT = Date.parse(snap.newsUpdated);
     if (snap.research?.length && (!c.researchT || Date.parse(snap.researchUpdated) >= c.researchT)) { c.research = snap.research; c.researchT = Date.parse(snap.researchUpdated); }
     if (snap.weather && (!c.weatherT || Date.parse(snap.weatherUpdated) > c.weatherT)) { c.weather = snap.weather; c.weatherT = Date.parse(snap.weatherUpdated); }
-    if (snap.opps?.length) c.opps = mergeNews(snap.opps, c.opps || []).slice(0, 80);
-    if (snap.health?.length) c.health = mergeNews(snap.health, c.health || []).slice(0, 80);
+    if (snap.opps) c.opps = mergeNews(snap.opps, c.opps || []).filter(i => relevant(i, a, 'Opportunity')).slice(0, 80);
+    if (snap.health) c.health = mergeNews(snap.health, c.health || []).filter(i => relevant(i, a, 'Health')).slice(0, 80);
     if (snap.oppsUpdated) c.oppsT = Math.max(c.oppsT || 0, Date.parse(snap.oppsUpdated));
     if (snap.healthUpdated) c.healthT = Math.max(c.healthT || 0, Date.parse(snap.healthUpdated));
     if (snap.places && (snap.places.schools?.length || snap.places.health?.length)) { c.places = snap.places; c.placesT = Date.parse(snap.placesUpdated) || Date.now(); }

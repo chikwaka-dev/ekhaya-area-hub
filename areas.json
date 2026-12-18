@@ -175,7 +175,11 @@
       "url": "https://www.mutokordc.co.zw/en/wards"
      }
     ]
-   }
+   },
+   "exclude": [
+    "Caroline Mutoko",
+    "Kenya"
+   ]
   },
   {
    "id": "goromonzi",
@@ -369,7 +373,8 @@
      }
     ],
     "official": []
-   }
+   },
+   "exclude": []
   }
  ]
 }
