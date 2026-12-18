@@ -1,1 +1,21 @@
-{"updated":null,"areas":[{"id":"mutoko","name":"Mutoko"},{"id":"goromonzi","name":"Goromonzi"}]}
+{
+ "updated": "2026-12-18T10:17:36Z",
+ "areas": [
+  {
+   "id": "mutoko",
+   "name": "Mutoko",
+   "updated": "2026-12-18T10:17:13Z",
+   "news": 10,
+   "research": 58,
+   "errors": 0
+  },
+  {
+   "id": "goromonzi",
+   "name": "Goromonzi",
+   "updated": "2026-12-18T10:17:36Z",
+   "news": 3,
+   "research": 60,
+   "errors": 0
+  }
+ ]
+}
