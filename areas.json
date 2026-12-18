@@ -205,7 +205,7 @@
    "osmArea": "Goromonzi",
    "radiusKm": 20,
    "profile": {
-    "summary": "Goromonzi District is in Mashonaland East, just east of Harare. Goromonzi centre is about 32 km south-east of the city and is the district's administrative centre.",
+    "summary": "Goromonzi District is in Mashonaland East, just east of Harare. Goromonzi centre is about 32 km south-east of the city and is the district's administrative centre. It is a peri-urban district and the most populated in the province. It borders Harare to the west and Seke, Marondera, Murehwa, Shamva, Bindura and Mazowe districts.",
     "facts": [
      {
       "label": "Population",
@@ -215,17 +215,40 @@
      {
       "label": "Wards",
       "value": "25",
-      "src": 1
+      "src": [
+       1,
+       10
+      ]
      },
      {
       "label": "Constituencies",
-      "value": "Goromonzi North, South and West",
-      "src": 0
+      "value": "North (wards 9–16), South (17–25), West (1–8)",
+      "src": 10
      },
      {
-      "label": "Province",
-      "value": "Mashonaland East",
-      "src": 0
+      "label": "Land area",
+      "value": "254,072 ha",
+      "src": 10
+     },
+     {
+      "label": "Rainfall",
+      "value": "750–900 mm a year, natural region IIa",
+      "src": 10
+     },
+     {
+      "label": "Schools (2021)",
+      "value": "76 primary, 26 secondary",
+      "src": 10
+     },
+     {
+      "label": "Clinics (2021)",
+      "value": "7 government, 20 council, 1 church",
+      "src": 10
+     },
+     {
+      "label": "Growth point",
+      "value": "Juru",
+      "src": 10
      }
     ],
     "history": [
@@ -250,8 +273,16 @@
       "src": 0
      },
      {
+      "t": "Work on Kunzvi Dam in Rusike ward (18) began in 2012. It was still being built in 2022.",
+      "src": 10
+     },
+     {
       "t": "In the early 2020s lithium drew artisanal miners to a private claim near Goromonzi. The Environmental Management Agency closed the site.",
       "src": 5
+     },
+     {
+      "t": "Prospect Resources' Arcadia Lithium Mine in Vuta ward (13) was commissioned on 28 November 2018.",
+      "src": 10
      }
     ],
     "wards": {
@@ -262,39 +293,45 @@
       "Shumba",
       "Murape",
       "Pote",
-      "Glen Forest",
+      "Glenforest",
       "Munhenga",
-      "Zimbiru",
-      "Caledonia A",
+      "Remari",
+      "Ivordale",
       "Dzvete",
       "Gutu",
       "Mwanza",
-      "Vuta",
-      "Caledonia B",
+      "Vhuta",
+      "Cromlet (Arcturus)",
       "Chishawasha",
       "Chinyika",
       "Goromonzi",
       "Rusike",
-      "Nyamande",
+      "Shangure",
       "Melfort",
-      "Caledonia C",
+      "Great Bromley",
       "Bromley",
-      "Caledonia D",
+      "Twentydales",
       "Mandalay",
       "Ruwa"
      ],
-     "note": "Ward names as listed by Open Council in May 2024.",
-     "src": 1
+     "note": "Ward numbers and names as given in the 2022 district food and nutrition profile. Some of its tables swap wards 21 and 22. Open Council's May 2024 list uses some other names, such as Zimbiru, Nyamande and Caledonia A to D, and part of ward 25 is now called Caledonia.",
+     "src": [
+      10,
+      1
+     ]
     },
     "leaders": {
      "chiefs": [
-      "Chinamhora",
-      "Chikwaka",
-      "Rusike"
+      "Chinamhora (wards 1–8 and 25)",
+      "Chikwaka (wards 9–17)",
+      "Rusike (wards 18–24)"
      ],
-     "chiefsNote": "Chieftainships listed for Goromonzi District in an older copy of Wikipedia's list. Current office holders are not shown here, and some successions have been disputed. Check with the District Development Coordinator's office.",
-     "chiefsSrc": 6,
-     "headmen": "Not listed yet. No public source found so far names the headmen.",
+     "chiefsNote": "Ward areas come from the 2022 district food and nutrition profile, which cites the district's local government office. Chikwaka covers the largest area. Current office holders are not shown here, and some successions have been disputed. Check with the District Development Coordinator's office.",
+     "chiefsSrc": [
+      6,
+      10
+     ],
+     "headmen": "The 2022 district profile [11] counts 9 headmen: 4 under Chief Chinamhora, 4 under Chief Chikwaka and 1 under Chief Rusike. No public source found so far names them.",
      "villageHeads": "Not listed yet. No public source found so far names the village heads."
     },
     "institutions": [
@@ -312,6 +349,31 @@
       "name": "Chishawasha Mission",
       "what": "Catholic mission founded 1892",
       "src": 2
+     },
+     {
+      "name": "Juru Growth Point",
+      "what": "Main growth point. Rural service centres are Majuru, Melfort, Rusike, Zimbiru and Chirodzero",
+      "src": 10
+     },
+     {
+      "name": "Domboshava, Jamaica Inn and Ruwa Skills training centres",
+      "what": "Vocational training centres",
+      "src": 10
+     },
+     {
+      "name": "Government clinics",
+      "what": "Makumbe (ward 2), Bosha (10), Chikwaka (11), Mwanza (12), Chinyika (16) and Ruwa Rehabilitation (25). Two new clinics were being built in wards 9 and 17 in 2022",
+      "src": 10
+     },
+     {
+      "name": "St Joseph's Clinic",
+      "what": "Church clinic in Chishawasha ward (15)",
+      "src": 10
+     },
+     {
+      "name": "Homes for children and older people",
+      "what": "Makumbe, Domboshava, Shearly Cripps and Ivordale children's homes, Tirivanhu Home (ward 25) and Melfort Old People's Home (ward 20)",
+      "src": 10
      }
     ],
     "economy": [
@@ -322,12 +384,56 @@
      {
       "t": "Lithium mining has grown in the area. Prospect Lithium Zimbabwe runs staff buses commissioned by Chief Chikwaka.",
       "src": 9
+     },
+     {
+      "t": "Farming: maize, wheat, barley, soya, tobacco, groundnuts, sunflower, beans and vegetables. Export crops include blueberries, chillies, granadillas, aloe vera and peas.",
+      "src": 10
+     },
+     {
+      "t": "Mining: Arcadia lithium in Vuta ward (13), gold at Arcturus Mine (14) and Ceylon Mine (13), feldspar at Mistress and Nelcon mines in Glen Forest (6), and quarries. Artisanal mining happens in wards 4, 6, 12, 13 and 14.",
+      "src": 10
+     },
+     {
+      "t": "Livestock and water: 33 dip tanks, 24 dairy farms, 89 fish ponds, 73 bee-keeping sites, 16 feedlots and 11 irrigation schemes, 6 of them working (2022).",
+      "src": 10
+     },
+     {
+      "t": "Many people work in Harare. In the villages, crop farming and small trading are the most common ways to earn, then casual labour, brick moulding and selling livestock.",
+      "src": 10
+     },
+     {
+      "t": "Council plans in the 2022 profile: 8 new clinics (wards 3, 4, 9, 10, 14, 17, 18 and 20), 15 new schools, boreholes in 6 wards, road repairs in all 25 wards, and Kunzvi Dam.",
+      "src": 10
+     },
+     {
+      "t": "Average poverty is 62.4%, highest in Munyawiri ward (1) and lowest in Glen Forest (6). In 2020/21, 57% of rural households were short of food.",
+      "src": 10
      }
     ],
     "healthNotes": [
      {
       "t": "Bilharzia and other parasitic infections are common, and some people walk long distances to a clinic.",
       "src": 0
+     },
+     {
+      "t": "Most common illnesses in 2021: respiratory infections, diarrhoea, injuries, skin conditions and sexually transmitted infections.",
+      "src": 10
+     },
+     {
+      "t": "Malaria risk is highest in wards 7, 8, 9, 10, 11, 14 and 16. Typhoid, cholera and diarrhoea risk is highest in wards 2, 4, 12, 16 and 25.",
+      "src": 10
+     },
+     {
+      "t": "About 9.5% of adults aged 15–49 live with HIV, and 29.9% of children under 5 were stunted in 2018.",
+      "src": 10
+     },
+     {
+      "t": "The 2022 profile says the district has only 2 ambulances, both at the district hospital at the far corner of the district, and 39 nurse posts are vacant.",
+      "src": 10
+     },
+     {
+      "t": "89% of households have basic water and 83% have improved toilets. Wards 1 to 4 face landslide risk, and wards 22 and 23 face flood risk.",
+      "src": 10
      }
     ],
     "sources": [
@@ -370,6 +476,10 @@
      {
       "label": "The Independent: Chief Chikwaka",
       "url": "https://theindependent.co.zw/topic/chief-chikwaka"
+     },
+     {
+      "label": "Goromonzi District Food and Nutrition Security Profile, 2022. © Food and Nutrition Council (Government of Zimbabwe), with WFP. Its population figures are projections from the 2012 census.",
+      "url": ""
      }
     ],
     "official": []

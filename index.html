@@ -591,7 +591,7 @@ $('#news').addEventListener('click', e => {
 const INDEP = '<div class="indep">eKhaya Area Hub is an independent community page. It is not an official council, government or traditional authority site. Each fact links to where it came from.</div>';
 function srcLinks(p, s) {
   const ids = s == null ? [] : Array.isArray(s) ? s : [s];
-  return ids.map(i => p.sources?.[i] ? `<sup><a href="${esc(safeUrl(p.sources[i].url))}" target="_blank" rel="noopener" title="${esc(p.sources[i].label)}">[${i + 1}]</a></sup>` : '').join('');
+  return ids.map(i => { const s = p.sources?.[i]; if (!s) return ''; return s.url ? `<sup><a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener" title="${esc(s.label)}">[${i + 1}]</a></sup>` : `<sup title="${esc(s.label)}">[${i + 1}]</sup>`; }).join('');
 }
 function profileHTML(a) {
   const p = a.profile;
@@ -611,7 +611,7 @@ function profileHTML(a) {
     <div class="card"><h2>Schools, missions and health centres</h2><ul class="pl">${(p.institutions || []).map(x => `<li><b>${esc(x.name)}</b>: ${esc(x.what)}${srcLinks(p, x.src)}</li>`).join('')}</ul>
       <button class="ghost more" data-aseg="places" style="margin-top:10px">Full list from the map</button></div>
     <div class="card"><h2>Economy</h2>${L(p.economy)}</div>
-    <div class="card"><h2>Sources</h2><ol class="pl">${(p.sources || []).map(x => `<li><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.label)}</a></li>`).join('')}</ol>
+    <div class="card"><h2>Sources</h2><ol class="pl">${(p.sources || []).map(x => x.url ? `<li><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.label)}</a></li>` : `<li>${esc(x.label)}</li>`).join('')}</ol>
       <p class="meta" style="margin-top:8px">Spotted something wrong or missing, such as a headman's or village head's name? Send it with a source and it can be added.</p></div>`;
 }
 function placesHTML(a) {
