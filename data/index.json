@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-18T11:21:30Z",
+ "updated": "2026-12-18T11:38:06Z",
  "areas": [
   {
    "id": "mutoko",
    "name": "Mutoko",
-   "updated": "2026-12-18T11:20:41Z",
+   "updated": "2026-12-18T11:37:16Z",
    "news": 10,
    "research": 48,
    "opps": 2,
@@ -14,7 +14,7 @@
   {
    "id": "goromonzi",
    "name": "Goromonzi",
-   "updated": "2026-12-18T11:21:30Z",
+   "updated": "2026-12-18T11:38:06Z",
    "news": 3,
    "research": 57,
    "opps": 7,
