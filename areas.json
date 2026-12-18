@@ -1,20 +1,375 @@
 {
-  "areas": [
-    {
-      "id": "mutoko",
-      "name": "Mutoko",
-      "lat": -17.397,
-      "lon": 32.227,
-      "news": ["Mutoko", "Mutoko District", "Mutoko Rural District Council", "Mutoko Mashonaland East"],
-      "research": ["Mutoko", "Mutoko Zimbabwe agriculture", "Mutoko granite"]
+ "areas": [
+  {
+   "id": "mutoko",
+   "name": "Mutoko",
+   "lat": -17.397,
+   "lon": 32.227,
+   "news": [
+    "Mutoko",
+    "Mutoko District",
+    "Mutoko Rural District Council",
+    "Mutoko Mashonaland East"
+   ],
+   "research": [
+    "Mutoko",
+    "Mutoko Zimbabwe agriculture",
+    "Mutoko granite"
+   ],
+   "alertNames": [
+    "Mutoko",
+    "Nyadire"
+   ],
+   "osmArea": "Mutoko",
+   "radiusKm": 30,
+   "profile": {
+    "summary": "Mutoko is in Mashonaland East, about 143 km north-east of Harare on the Harare–Nyamapanda highway and about 90 km from the Mozambique border.",
+    "facts": [
+     {
+      "label": "Population",
+      "value": "161,091 (2022 census)",
+      "src": 0
+     },
+     {
+      "label": "Wards",
+      "value": "29, plus a women's quota and the Mutoko Town Board",
+      "src": 1
+     },
+     {
+      "label": "Council area",
+      "value": "428,916 hectares",
+      "src": 1
+     },
+     {
+      "label": "Province",
+      "value": "Mashonaland East",
+      "src": 2
+     }
+    ],
+    "history": [
+     {
+      "t": "The Budya (Buja) people came into the area from the north under their leader Nehoreka. The district takes its name from a local chief, Mutoko.",
+      "src": 2
+     },
+     {
+      "t": "The council dates Mutoko as an administrative district from 1902. Wikipedia gives 1911 for the administrative station.",
+      "src": [
+       1,
+       2
+      ]
+     },
+     {
+      "t": "A leprosy treatment centre opened at Mutemwa in 1937. John Bradburne cared for patients there from 1969 until his death during the liberation war.",
+      "src": 2
+     },
+     {
+      "t": "After independence, Mutoko centre was planned as a growth point. The area came under a rural district council in 1988.",
+      "src": [
+       2,
+       3
+      ]
+     },
+     {
+      "t": "The Budya are known as some of the country's best tomato and mango growers, and the mountains make the district an important source of granite.",
+      "src": 2
+     }
+    ],
+    "wards": {
+     "count": 29,
+     "names": [],
+     "note": "The council lists Wards 1 to 29 but has not yet published ward names or councillors on its ward pages.",
+     "src": 1
     },
-    {
-      "id": "goromonzi",
-      "name": "Goromonzi",
-      "lat": -17.855,
-      "lon": 31.376,
-      "news": ["Goromonzi", "Goromonzi District", "Goromonzi Rural District Council", "Chikwaka"],
-      "research": ["Goromonzi", "Chikwaka", "Goromonzi Zimbabwe agriculture"]
-    }
-  ]
+    "leaders": {
+     "chiefs": [
+      "Mutoko",
+      "Charewa",
+      "Chimoyo",
+      "Nechombo"
+     ],
+     "chiefsNote": "Chieftainships listed for the Mutoko area in an older copy of Wikipedia's list. Current office holders are not shown here. Check with the District Development Coordinator's office.",
+     "chiefsSrc": 4,
+     "headmen": "Not listed yet. No public source I could check names the headmen.",
+     "villageHeads": "Not listed yet. No public source I could check names the village heads."
+    },
+    "institutions": [
+     {
+      "name": "Nyadire Methodist Mission",
+      "what": "Teachers' college, hospital, boarding schools and church",
+      "src": 2
+     },
+     {
+      "name": "All Souls Catholic Mission",
+      "what": "Hospital, boarding schools, orphanage and church",
+      "src": 2
+     },
+     {
+      "name": "Nyamuzuwe Methodist Mission",
+      "what": "Hospital, boarding schools and church",
+      "src": 2
+     },
+     {
+      "name": "Mutoko High School",
+      "what": "Government mixed boarding school",
+      "src": 2
+     },
+     {
+      "name": "Mutemwa",
+      "what": "Leprosy care centre, opened 1937",
+      "src": 2
+     },
+     {
+      "name": "Katsukunya, Kapondoro, Mushimbo, Kushinga",
+      "what": "Rural health facilities named in a 2020 malaria spraying report",
+      "src": 5
+     }
+    ],
+    "economy": [
+     {
+      "t": "Farming is the main work: maize, groundnuts, table vegetables, sunflowers, sorghum and millet, with tomatoes and mangoes well known.",
+      "src": [
+       3,
+       2
+      ]
+     },
+     {
+      "t": "In November 2026 the council issued an 'Invest in Mutoko' prospectus naming black granite, solar power, horticulture and commercial property.",
+      "src": 1
+     }
+    ],
+    "healthNotes": [
+     {
+      "t": "Mutoko has malaria. Cases rose to 14,806 in the 2020 season, and indoor spraying covered nineteen wards.",
+      "src": 5
+     }
+    ],
+    "sources": [
+     {
+      "label": "Gender Links: Mutoko RDC profile (2022 census figures)",
+      "url": "https://www.genderlinks.org.za/centres-of-excellence/mutoko-rural-district-council"
+     },
+     {
+      "label": "Mutoko Rural District Council website (official)",
+      "url": "https://www.mutokordc.co.zw/en/wards"
+     },
+     {
+      "label": "Wikipedia: Mutoko",
+      "url": "https://en.wikipedia.org/wiki/Mutoko"
+     },
+     {
+      "label": "Wikipedia: Mutoko District",
+      "url": "https://en.wikipedia.org/wiki/Mutoko_District"
+     },
+     {
+      "label": "Wikipedia: Traditional leaders in Zimbabwe (older copy)",
+      "url": "https://ipfs.ssi.eecc.de/ipns/en.wikipedia-on-ipfs.org/wiki/Traditional_leaders_in_Zimbabwe"
+     },
+     {
+      "label": "Pindula News: Mutoko malaria spraying, May 2020",
+      "url": "https://news.pindula.co.zw/Mutoko"
+     }
+    ],
+    "official": [
+     {
+      "label": "Mutoko Rural District Council",
+      "url": "https://www.mutokordc.co.zw/en/wards"
+     }
+    ]
+   }
+  },
+  {
+   "id": "goromonzi",
+   "name": "Goromonzi",
+   "lat": -17.855,
+   "lon": 31.376,
+   "news": [
+    "Goromonzi",
+    "Goromonzi District",
+    "Goromonzi Rural District Council",
+    "Chikwaka"
+   ],
+   "research": [
+    "Goromonzi",
+    "Chikwaka",
+    "Goromonzi Zimbabwe agriculture"
+   ],
+   "alertNames": [
+    "Goromonzi",
+    "Ruwa",
+    "Chishawasha"
+   ],
+   "osmArea": "Goromonzi",
+   "radiusKm": 20,
+   "profile": {
+    "summary": "Goromonzi District is in Mashonaland East, just east of Harare. Goromonzi centre is about 32 km south-east of the city and is the district's administrative centre.",
+    "facts": [
+     {
+      "label": "Population",
+      "value": "386,203 (2022 census)",
+      "src": 0
+     },
+     {
+      "label": "Wards",
+      "value": "25",
+      "src": 1
+     },
+     {
+      "label": "Constituencies",
+      "value": "Goromonzi North, South and West",
+      "src": 0
+     },
+     {
+      "label": "Province",
+      "value": "Mashonaland East",
+      "src": 0
+     }
+    ],
+    "history": [
+     {
+      "t": "Jesuit priest Francis Richartz founded Chishawasha Mission in 1892, about 25 km east of Harare.",
+      "src": 2
+     },
+     {
+      "t": "During the First Chimurenga (1896–97) the area was a stronghold of resistance led by Chiefs Seke, Chikwakwa and Kunzwe and Headmen Gondo and Mashonganyika. The spirit medium Kaguvi settled at Gondo's village in January 1897.",
+      "src": 3
+     },
+     {
+      "t": "The BSA Police built Fort Harding opposite Chikwakwa's hill in January 1897. After peace terms in September 1897, Kaguvi and Mashonganyika were executed. Chief Chikwakwa was found not guilty.",
+      "src": 3
+     },
+     {
+      "t": "Goromonzi High School opened in 1946 as the first boarding high school for Black students in Southern Rhodesia. Girls were admitted from 1954.",
+      "src": 4
+     },
+     {
+      "t": "Until about 1999 many people worked on commercial farms growing flowers and vegetables for export. Land reform ended most of those farms.",
+      "src": 0
+     },
+     {
+      "t": "In the early 2020s lithium drew artisanal miners to a private claim near Goromonzi. The Environmental Management Agency closed the site.",
+      "src": 5
+     }
+    ],
+    "wards": {
+     "count": 25,
+     "names": [
+      "Munyawiri",
+      "Mawanga",
+      "Shumba",
+      "Murape",
+      "Pote",
+      "Glen Forest",
+      "Munhenga",
+      "Zimbiru",
+      "Caledonia A",
+      "Dzvete",
+      "Gutu",
+      "Mwanza",
+      "Vuta",
+      "Caledonia B",
+      "Chishawasha",
+      "Chinyika",
+      "Goromonzi",
+      "Rusike",
+      "Nyamande",
+      "Melfort",
+      "Caledonia C",
+      "Bromley",
+      "Caledonia D",
+      "Mandalay",
+      "Ruwa"
+     ],
+     "note": "Ward names as listed by Open Council in May 2024.",
+     "src": 1
+    },
+    "leaders": {
+     "chiefs": [
+      "Chinamhora",
+      "Chikwaka",
+      "Rusike"
+     ],
+     "chiefsNote": "Chieftainships listed for Goromonzi District in an older copy of Wikipedia's list. Current office holders are not shown here, and some successions have been disputed. Check with the District Development Coordinator's office.",
+     "chiefsSrc": 6,
+     "headmen": "Not listed yet. No public source I could check names the headmen.",
+     "villageHeads": "Not listed yet. No public source I could check names the village heads."
+    },
+    "institutions": [
+     {
+      "name": "Goromonzi High School",
+      "what": "Government boarding high school, founded 1946",
+      "src": 4
+     },
+     {
+      "name": "Arcturus, Rusununguko and St Johns high schools",
+      "what": "Secondary schools in the district",
+      "src": 7
+     },
+     {
+      "name": "Chishawasha Mission",
+      "what": "Catholic mission founded 1892",
+      "src": 2
+     }
+    ],
+    "economy": [
+     {
+      "t": "Communal and commercial farming, horticulture, mining and jobs in nearby Harare. The district is growing fast because it is close to the city.",
+      "src": 8
+     },
+     {
+      "t": "Lithium mining has grown in the area. Prospect Lithium Zimbabwe runs staff buses commissioned by Chief Chikwaka.",
+      "src": 9
+     }
+    ],
+    "healthNotes": [
+     {
+      "t": "Bilharzia and other parasitic infections are common, and some people walk long distances to a clinic.",
+      "src": 0
+     }
+    ],
+    "sources": [
+     {
+      "label": "Wikipedia: Goromonzi District",
+      "url": "https://en.wikipedia.org/wiki/Goromonzi_District"
+     },
+     {
+      "label": "Open Council: Goromonzi RDC wards (May 2024)",
+      "url": "https://opencouncil.co.zw/goromonzi-rdc-cllrs-contacts-and-wards/"
+     },
+     {
+      "label": "Wikipedia: Chishawasha",
+      "url": "https://en.wikipedia.org/wiki/Chishawasha"
+     },
+     {
+      "label": "Zimbabwe Field Guide: Fort Harding, Chikwakwa and Gondo",
+      "url": "https://www.zimfieldguide.com/node/247"
+     },
+     {
+      "label": "Wikipedia: Goromonzi High School",
+      "url": "https://en.wikipedia.org/wiki/Goromonzi_High_School"
+     },
+     {
+      "label": "Wikipedia: Goromonzi",
+      "url": "https://en.wikipedia.org/wiki/Goromonzi"
+     },
+     {
+      "label": "Wikipedia: Traditional leaders in Zimbabwe (older copy)",
+      "url": "https://ipfs.ssi.eecc.de/ipns/en.wikipedia-on-ipfs.org/wiki/Traditional_leaders_in_Zimbabwe"
+     },
+     {
+      "label": "Pindula: Goromonzi",
+      "url": "https://pindula.co.zw/Goromonzi"
+     },
+     {
+      "label": "Gender Links: Goromonzi RDC profile",
+      "url": "https://www.genderlinks.org.za/centres-of-excellence/goromonzi-rural-district-council"
+     },
+     {
+      "label": "The Independent: Chief Chikwaka",
+      "url": "https://theindependent.co.zw/topic/chief-chikwaka"
+     }
+    ],
+    "official": []
+   }
+  }
+ ]
 }

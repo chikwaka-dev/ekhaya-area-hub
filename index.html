@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>eKhaya Area Hub</title>
-<meta name="description" content="News, research and weather for Mutoko, Goromonzi and any area you add, with offline reading.">
+<meta name="description" content="An independent community page with news, opportunities, health alerts, local profiles, research and weather for Mutoko, Goromonzi and any area you add.">
 <meta name="theme-color" content="#1f6b3a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
@@ -85,6 +85,17 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .res:hover{border-color:var(--green)}
 #toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#1d2a22;color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;z-index:20;max-width:92vw;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.3)}
 .more{display:block;width:100%;margin:4px 0 14px}
+.seg{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.facts div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px}
+.facts b{display:block;font-size:14.5px}
+ul.pl{margin:8px 0 0;padding-left:18px;font-size:14.5px}
+ul.pl li{margin:6px 0}
+sup a{text-decoration:none;font-size:11px}
+.place{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}
+.place:first-of-type{border-top:none}
+.indep{font-size:12px;color:var(--mute);text-align:center;margin:6px 8px 14px}
 </style>
 </head>
 <body>
@@ -102,6 +113,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <section id="today"></section>
   <section id="weather" class="hide"></section>
   <section id="news" class="hide"></section>
+  <section id="area" class="hide"></section>
   <section id="research" class="hide"></section>
   <section id="saved" class="hide"></section>
 </main>
@@ -110,6 +122,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <button data-t="today" class="on"><b>⌂</b>Today</button>
   <button data-t="weather"><b>☀</b>Weather</button>
   <button data-t="news"><b>📰</b>News<i id="bNews" class="hide"></i></button>
+  <button data-t="area"><b>🏛</b>Area<i id="bArea" class="hide"></i></button>
   <button data-t="research"><b>📚</b>Research<i id="bRes" class="hide"></i></button>
   <button data-t="saved"><b>★</b>Saved</button>
 </nav>
@@ -122,7 +135,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <input type="checkbox" id="saverChk" style="width:22px;height:22px"></div>
   <div class="set"><div>Areas<div class="meta" id="areaList"></div></div><button class="ghost" id="addFromSet">+ Add</button></div>
   <div class="set"><div>Stored copies<div class="meta" id="storeInfo"></div></div><button class="ghost" id="clearBtn">Clear</button></div>
-  <p class="meta" style="margin-top:12px">Weather: Open-Meteo.com (CC BY 4.0). Research: OpenAlex.org. Headlines: Google News, linking to the original publishers. Headlines and summaries only, never full articles. For personal and school use, not for sale.</p>
+  <p class="meta" style="margin-top:12px">eKhaya Area Hub is an independent community page. It is not run by, and does not speak for, any council, ministry or traditional authority. Weather: Open-Meteo.com (CC BY 4.0). Research: OpenAlex.org. Headlines, opportunities and health alerts: Google News, linking to the original publishers. Schools, clinics and hospitals: © OpenStreetMap contributors (ODbL). Area profiles: the public sources listed under each fact. For personal and school use, not for sale.</p>
   <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="main" id="setClose">Done</button></div>
 </div></dialog>
 
@@ -130,7 +143,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <h2>Add an area</h2>
   <div class="bar"><input type="search" id="geoQ" placeholder="Town, ward or district name"><button class="main" id="geoGo">Find</button></div>
   <label class="meta"><input type="checkbox" id="geoZw" checked> Zimbabwe only</label>
-  <div id="geoRes" class="meta" style="margin-top:6px">Needs internet. The app will collect news, research and weather for the place you pick.</div>
+  <div id="geoRes" class="meta" style="margin-top:6px">Needs internet. The app will collect news, opportunities, health alerts, places, research and weather for the place you pick.</div>
   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="ghost" id="addClose">Close</button></div>
 </div></dialog>
 
@@ -215,17 +228,55 @@ async function liveResearch(a, query) {
   return out;
 }
 
-async function liveNews(a) {
-  const jobs = a.news.map(q => {
-    const rss = `https://news.google.com/rss/search?q=${encodeURIComponent('"' + q + '"')}&hl=en-ZW&gl=ZW&ceid=ZW:en`;
+const OPP_WORDS = '(vacancy OR vacancies OR jobs OR hiring OR tender OR tenders OR investment OR investor OR grant OR funding OR scholarship OR "business opportunity")';
+const HEALTH_WORDS = '(cholera OR malaria OR typhoid OR measles OR mpox OR anthrax OR outbreak OR "health alert" OR vaccination OR immunisation OR bilharzia)';
+const NATIONAL_HEALTH = ['"Ministry of Health and Child Care" (outbreak OR cholera OR alert OR measles OR mpox OR typhoid)', 'Zimbabwe (cholera OR mpox OR measles OR anthrax OR typhoid) outbreak'];
+const HIDE_PLACES = /chindenga/i;   // places the owner asked not to name
+const alertNames = a => a.alertNames || (a.news || [a.name]).slice(0, 2);
+const liveNews = a => liveRss(a, a.news.map(q => ['"' + q + '"', q]), 'News');
+const liveOpps = a => liveRss(a, alertNames(a).map(n => [`"${n}" ${OPP_WORDS} when:60d`, n]), 'Opportunity');
+const liveHealth = a => liveRss(a, [...alertNames(a).map(n => [`"${n}" ${HEALTH_WORDS} when:60d`, n]), ...NATIONAL_HEALTH.map(q => [q + ' when:30d', 'Zimbabwe'])], 'Health');
+async function liveRss(a, queries, kind) {
+  const jobs = queries.map(([raw, q]) => {
+    const rss = `https://news.google.com/rss/search?q=${encodeURIComponent(raw)}&hl=en-ZW&gl=ZW&ceid=ZW:en`;
     return getJSON('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(rss))
       .then(j => (j.items || []).map(i => {
         const parts = String(i.title || '').split(' - '); const source = parts.length > 1 ? parts.pop() : '';
-        return { title: parts.join(' - '), url: i.link, source, date: i.pubDate ? i.pubDate.replace(' ', 'T') + 'Z' : '', kind: 'News', query: q, area: a.name };
+        return { title: parts.join(' - '), url: i.link, source, date: i.pubDate ? i.pubDate.replace(' ', 'T') + 'Z' : '', kind, query: q, area: a.name };
       })).catch(() => null);
   });
   const res = await Promise.all(jobs);
   return res.every(r => r === null) ? null : res.flat().filter(Boolean);
+}
+
+function placeKind(t) {
+  const am = t.amenity || '', hc = t.healthcare || '', lvl = String(t['isced:level'] || t['school:level'] || '').toLowerCase(), nm = String(t.name || '').toLowerCase();
+  if (am === 'hospital' || hc === 'hospital') return ['health', 'Hospital'];
+  if (am === 'clinic' || am === 'doctors' || ['clinic', 'centre', 'doctor'].includes(hc)) return ['health', 'Clinic'];
+  if (am === 'pharmacy' || hc === 'pharmacy') return ['health', 'Pharmacy'];
+  if (am === 'college' || am === 'university') return ['schools', 'College'];
+  if (am === 'kindergarten') return ['schools', 'Pre-school'];
+  if (am === 'school') {
+    if (/secondary|high/.test(nm) || /secondary/.test(lvl) || ['2', '3', '2;3'].includes(lvl)) return ['schools', 'Secondary'];
+    if (/primary/.test(nm) || /primary/.test(lvl) || lvl === '1') return ['schools', 'Primary'];
+    return ['schools', 'School'];
+  }
+  return [null, null];
+}
+async function livePlaces(a) {
+  const r = (a.radiusKm || 15) * 1000, at = `(around:${r},${a.lat},${a.lon})`;
+  const q = `[out:json][timeout:60];(nwr["amenity"~"^(school|college|university|kindergarten|clinic|hospital|doctors|pharmacy)$"]${at};nwr["healthcare"~"^(clinic|hospital|centre|doctor|pharmacy)$"]${at};);out center tags;`;
+  const j = await getJSON('https://overpass-api.de/api/interpreter', 70000, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+  const out = { schools: [], health: [], scope: `${r / 1000} km of ${a.name} centre`, source: 'OpenStreetMap contributors (ODbL)' }, seenP = new Set();
+  (j.elements || []).forEach(el => {
+    const t = el.tags || {}, name = String(t.name || t['name:en'] || '').trim(); if (!name || HIDE_PLACES.test(name)) return;
+    const [g, type] = placeKind(t); if (!g) return;
+    const lat = el.lat ?? el.center?.lat, lon = el.lon ?? el.center?.lon, k = g + name.toLowerCase();
+    if (lat == null || seenP.has(k)) return; seenP.add(k);
+    out[g].push({ name, type, operator: String(t.operator || '').slice(0, 80), lat: +(+lat).toFixed(5), lon: +(+lon).toFixed(5) });
+  });
+  ['schools', 'health'].forEach(g => out[g].sort((x, y) => (x.type + x.name).localeCompare(y.type + y.name)));
+  return out;
 }
 
 function mergeNews(...lists) {
@@ -250,6 +301,11 @@ async function refreshArea(a, force) {
     if (snap.newsUpdated && (!c.newsT || Date.parse(snap.newsUpdated) > c.newsT)) c.newsT = Date.parse(snap.newsUpdated);
     if (snap.research?.length && (!c.researchT || Date.parse(snap.researchUpdated) >= c.researchT)) { c.research = snap.research; c.researchT = Date.parse(snap.researchUpdated); }
     if (snap.weather && (!c.weatherT || Date.parse(snap.weatherUpdated) > c.weatherT)) { c.weather = snap.weather; c.weatherT = Date.parse(snap.weatherUpdated); }
+    if (snap.opps?.length) c.opps = mergeNews(snap.opps, c.opps || []).slice(0, 80);
+    if (snap.health?.length) c.health = mergeNews(snap.health, c.health || []).slice(0, 80);
+    if (snap.oppsUpdated) c.oppsT = Math.max(c.oppsT || 0, Date.parse(snap.oppsUpdated));
+    if (snap.healthUpdated) c.healthT = Math.max(c.healthT || 0, Date.parse(snap.healthUpdated));
+    if (snap.places && (snap.places.schools?.length || snap.places.health?.length)) { c.places = snap.places; c.placesT = Date.parse(snap.placesUpdated) || Date.now(); }
     c.hubT = Date.parse(snap.updated);
   }
   if (!settings.saver && navigator.onLine) {
@@ -260,6 +316,14 @@ async function refreshArea(a, force) {
       jobs.push(liveResearch(a).then(r => { if (r.length) { c.research = r; c.researchT = Date.now(); got = true; } }));
     if (age(c.newsT) > CFG.liveNewsAfterMin * MIN && (force || age(c.liveNewsT) >= interval))
       jobs.push(liveNews(a).then(n => { c.liveNewsT = Date.now(); if (n) { c.news = mergeNews(n, c.news || []); c.newsT = Date.now(); got = true; } }));
+    if (age(c.oppsT) > CFG.liveNewsAfterMin * MIN && (force || age(c.liveOppsT) >= Math.max(interval, HOUR)))
+      jobs.push(Promise.all([liveOpps(a), liveHealth(a)]).then(([o, hl]) => {
+        c.liveOppsT = Date.now();
+        if (o) { c.opps = mergeNews(o, c.opps || []).slice(0, 80); c.oppsT = Date.now(); got = true; }
+        if (hl) { c.health = mergeNews(hl, c.health || []).slice(0, 80); c.healthT = Date.now(); got = true; }
+      }));
+    if (!c.places && a.custom && age(c.livePlacesT) > 24 * HOUR)
+      jobs.push(livePlaces(a).then(p => { c.places = p; c.placesT = Date.now(); c.livePlacesT = Date.now(); }).catch(() => { c.livePlacesT = Date.now(); }));
     await Promise.all(jobs);
   }
   c.checked = Date.now();
@@ -275,12 +339,13 @@ async function refreshAll(force) {
   for (const a of selAreas()) { try { ok = (await refreshArea(a, force)) || ok; } catch {} }
   if (ok) { lastRefresh = Date.now(); store.set('eh_last', lastRefresh); }
   busy = false; $('#refreshBtn').classList.remove('spin');
+  if (!store.get('eh_seeded2', false) && allNews().length) { markSeen(allOpps()); markSeen(allHealth()); store.set('eh_seeded2', true); }
   if (!store.get('eh_seeded', false) && allNews().length) {
-    markSeen(allNews()); markSeen(allResearch()); store.set('eh_seeded', true);
+    markSeen(allNews()); markSeen(allResearch()); markSeen(allOpps()); markSeen(allHealth()); store.set('eh_seeded', true);
     busy = false; render(); setStatus(); toast('Ready. Anything that arrives from now on will be marked NEW.'); return;
   }
   const after = newCounts();
-  const add = (after.news - before.news) + (after.res - before.res);
+  const add = (after.news - before.news) + (after.res - before.res) + (after.area - before.area);
   if (add > 0) toast(`${add} new item${add > 1 ? 's' : ''} for ${selAreas().map(a => a.name).join(' and ')}`);
   else if (force) toast(ok ? 'Up to date' : (navigator.onLine ? 'Could not reach the services. Showing saved copies.' : 'Offline. Showing saved copies.'));
   render(); setStatus();
@@ -308,11 +373,15 @@ function allResearch() {
   selAreas().forEach(a => (cacheOf(a.id).research || []).forEach(r => { const k = norm(r.title); if (!ids.has(k)) { ids.add(k); out.push({ ...r, area: a.name }); } }));
   return out;
 }
-function newCounts() { return { news: allNews().filter(i => !seen.has(keyOf(i))).length, res: allResearch().filter(i => !seen.has(keyOf(i))).length }; }
+const DAY = 24 * HOUR;
+const recent = (list, days) => list.filter(i => !i.date || age(i.date) < days * DAY);
+function allOf(field, days) { return recent(mergeNews(...selAreas().map(a => (cacheOf(a.id)[field] || []).map(n => ({ ...n, area: n.query === 'Zimbabwe' ? 'Zimbabwe' : a.name })))), days); }
+const allOpps = () => allOf('opps', 45), allHealth = () => allOf('health', 45);
+function newCounts() { const f = l => l.filter(i => !seen.has(keyOf(i))).length; return { news: f(allNews()), res: f(allResearch()), area: f(allOpps()) + f(allHealth()) }; }
 function markSeen(list) { list.forEach(i => seen.add(keyOf(i))); const arr = [...seen]; store.set('eh_seen', arr.slice(-4000)); }
 function badges() {
   const c = newCounts();
-  [['#bNews', c.news], ['#bRes', c.res]].forEach(([s, n]) => { const b = $(s); b.textContent = n > 99 ? '99+' : n; b.classList.toggle('hide', !n); });
+  [['#bNews', c.news], ['#bRes', c.res], ['#bArea', c.area]].forEach(([s, n]) => { const b = $(s); b.textContent = n > 99 ? '99+' : n; b.classList.toggle('hide', !n); });
 }
 
 /* ---------- saving and sharing ---------- */
@@ -342,6 +411,7 @@ document.addEventListener('click', e => {
   const sh = e.target.closest('[data-share]');
   if (sh) { const it = ITEMS.get(sh.dataset.share) || saved.find(x => keyOf(x) === sh.dataset.share); if (it) share(it.title, it.url); }
   const go = e.target.closest('[data-go]'); if (go) show(go.dataset.go);
+  const sg = e.target.closest('[data-seg]'); if (sg && tab !== 'area') { view.areaSeg = sg.dataset.seg; show('area'); }
 });
 
 /* ---------- weather helpers ---------- */
@@ -400,11 +470,11 @@ function show(t) {
   view.fresh = null; render(); scrollTo(0, 0);
 }
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.t); });
-const view = { fresh: null, newsArea: 'All', newsSrc: 'All', newsQ: '', newsOnlyNew: false, newsN: 30, resQ: '', resTopic: 'All', resSort: 'new', resOpen: false, resN: 30, savedQ: '' };
+const view = { fresh: null, newsArea: 'All', newsSrc: 'All', newsQ: '', newsOnlyNew: false, newsN: 30, resQ: '', resTopic: 'All', resSort: 'new', resOpen: false, resN: 30, savedQ: '', areaPick: null, areaSeg: 'profile', placeQ: '', placeType: 'All', placeN: 60 };
 
 function render() {
   renderChips(); badges();
-  ({ today: renderToday, weather: renderWeather, news: renderNews, research: renderResearch, saved: renderSaved })[tab]();
+  ({ today: renderToday, weather: renderWeather, news: renderNews, area: renderArea, research: renderResearch, saved: renderSaved })[tab]();
 }
 function renderChips() {
   $('#areaChips').innerHTML = allAreas().map(a => `<button class="achip ${sel.includes(a.id) ? 'on' : ''}" data-area="${esc(a.id)}">${esc(a.name)}</button>`).join('') +
@@ -433,6 +503,11 @@ function renderToday() {
       <div class="mini"><span class="i">${ico}</span><span class="t">${Math.round(cur.temperature_2m)}°</span>
       <div><div>${esc(desc)}</div><div class="meta">High ${Math.round(dy.temperature_2m_max[0])}° · low ${Math.round(dy.temperature_2m_min[0])}° · rain ${dy.precipitation_probability_max[0] ?? 0}%</div></div></div></div>`;
   });
+  const local = allHealth().filter(i => i.area !== 'Zimbabwe' && age(i.date) < 14 * DAY), natl = allHealth().filter(i => i.area === 'Zimbabwe' && age(i.date) < 7 * DAY);
+  const hl = track([...local, ...natl]).slice(0, 3), op = track(allOpps()).slice(0, 3);
+  const line = n => `<div class="day" style="cursor:default"><div>${seen.has(keyOf(n)) ? '' : '<span class="new">NEW</span>'}<a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="meta"><span class="tag">${esc(n.area)}</span>${esc(n.source || '')} · ${esc(ago(n.date))}</div></div></div>`;
+  if (hl.length) h += `<div class="card" style="border-left:4px solid var(--warn)"><h2>Health alerts</h2>${hl.map(line).join('')}<button class="ghost more" data-seg="health">All health alerts</button></div>`;
+  if (op.length) h += `<div class="card"><h2>Opportunities</h2>${op.map(line).join('')}<button class="ghost more" data-seg="opps">All opportunities</button></div>`;
   const news = track(allNews()).slice(0, 6), res = track(allResearch()).sort((x, y) => (y.year || 0) - (x.year || 0)).slice(0, 3);
   const nn = newCounts();
   h += `<div class="card"><h2>Latest headlines ${nn.news ? `<span class="new">${nn.news} new</span>` : ''}</h2>` +
@@ -450,7 +525,8 @@ function renderToday() {
     (CFG.communityFormUrl ? `<p><a class="chip on" target="_blank" rel="noopener" href="${esc(safeUrl(CFG.communityFormUrl))}">Send a local report</a></p>` : '') +
     `<p><button class="chip on" id="shareApp">Share this app on WhatsApp</button></p></div>`;
   el.innerHTML = h;
-  $('#shareApp').onclick = () => share('eKhaya Area Hub: news, weather and research for ' + selAreas().map(a => a.name).join(' and '), location.href.split('#')[0]);
+  el.insertAdjacentHTML('beforeend', INDEP);
+  $('#shareApp').onclick = () => share('eKhaya Area Hub: news, opportunities, health alerts and weather for ' + selAreas().map(a => a.name).join(' and '), location.href.split('#')[0]);
 }
 
 function renderWeather() {
@@ -497,6 +573,88 @@ function renderNews() {
 $('#news').addEventListener('click', e => {
   const a = e.target.closest('[data-narea]'); if (a) { view.newsArea = a.dataset.narea; view.newsN = 30; renderNews(); }
   const s = e.target.closest('[data-nsrc]'); if (s) { view.newsSrc = s.dataset.nsrc; view.newsN = 30; renderNews(); }
+});
+
+const INDEP = '<div class="indep">eKhaya Area Hub is an independent community page. It is not an official council, government or traditional authority site. Each fact links to where it came from.</div>';
+function srcLinks(p, s) {
+  const ids = s == null ? [] : Array.isArray(s) ? s : [s];
+  return ids.map(i => p.sources?.[i] ? `<sup><a href="${esc(safeUrl(p.sources[i].url))}" target="_blank" rel="noopener" title="${esc(p.sources[i].label)}">[${i + 1}]</a></sup>` : '').join('');
+}
+function profileHTML(a) {
+  const p = a.profile;
+  if (!p) return `<div class="card"><h2>${esc(a.name)}</h2><p>No checked profile for ${esc(a.name)} yet. Schools, clinics, opportunities and health alerts still load under the other buttons.</p>
+    <div class="row" style="margin-top:10px"><a class="chip" target="_blank" rel="noopener" href="https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(a.name + ' Zimbabwe')}">Look it up on Wikipedia</a></div></div>`;
+  const L = (list) => `<ul class="pl">${(list || []).map(x => `<li>${esc(x.t)}${srcLinks(p, x.src)}</li>`).join('')}</ul>`;
+  const ld = p.leaders || {};
+  return `<div class="card"><h2>${esc(a.name)}</h2><p>${esc(p.summary || '')}</p>
+      <div class="facts">${(p.facts || []).map(f => `<div><b>${esc(f.value)}</b>${esc(f.label)}${srcLinks(p, f.src)}</div>`).join('')}</div></div>
+    <div class="card"><h2>History</h2>${L(p.history)}</div>
+    <div class="card"><h2>Wards</h2><p>${esc(p.wards?.count || '?')} wards.${srcLinks(p, p.wards?.src)} ${esc(p.wards?.note || '')}</p>
+      ${p.wards?.names?.length ? `<div class="row" style="margin-top:8px">${p.wards.names.map((n, i) => `<span class="chip" style="cursor:default">${i + 1}. ${esc(n)}</span>`).join('')}</div>` : ''}</div>
+    <div class="card"><h2>Traditional leadership</h2>
+      <h3 style="margin-top:8px">Chieftainships</h3><p>${(ld.chiefs || []).map(esc).join(' · ') || 'Not listed yet.'}${srcLinks(p, ld.chiefsSrc)}</p><p class="meta">${esc(ld.chiefsNote || '')}</p>
+      <h3 style="margin-top:12px">Headmen</h3><p class="meta">${esc(ld.headmen || 'Not listed yet.')}</p>
+      <h3 style="margin-top:12px">Village heads</h3><p class="meta">${esc(ld.villageHeads || 'Not listed yet.')}</p></div>
+    <div class="card"><h2>Schools, missions and health centres</h2><ul class="pl">${(p.institutions || []).map(x => `<li><b>${esc(x.name)}</b>: ${esc(x.what)}${srcLinks(p, x.src)}</li>`).join('')}</ul>
+      <button class="ghost more" data-aseg="places" style="margin-top:10px">Full list from the map</button></div>
+    <div class="card"><h2>Economy</h2>${L(p.economy)}</div>
+    <div class="card"><h2>Sources</h2><ol class="pl">${(p.sources || []).map(x => `<li><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.label)}</a></li>`).join('')}</ol>
+      <p class="meta" style="margin-top:8px">Spotted something wrong or missing, such as a headman's or village head's name? Send it with a source and it can be added.</p></div>`;
+}
+function placesHTML(a) {
+  const c = cacheOf(a.id), pl = c.places;
+  if (!pl) return `<div class="empty">No schools or clinics saved for ${esc(a.name)} yet.<br>${navigator.onLine ? 'They load from OpenStreetMap the next time the hub updates.' : 'Connect to the internet to load them.'}</div>`;
+  const all = [...(pl.health || []).map(x => ({ ...x, g: 'health' })), ...(pl.schools || []).map(x => ({ ...x, g: 'schools' }))];
+  const types = ['All', ...new Set(all.map(x => x.type))];
+  const q = view.placeQ.toLowerCase();
+  const list = all.filter(x => (view.placeType === 'All' || x.type === view.placeType) && (!q || x.name.toLowerCase().includes(q)));
+  const counts = t => all.filter(x => x.type === t).length;
+  return `<div class="bar"><input id="pq" type="search" placeholder="Search schools, clinics, hospitals…" value="${esc(view.placeQ)}"></div>
+    <div class="row scroll" style="margin-bottom:8px">${types.map(t => `<button class="chip ${t === view.placeType ? 'on' : ''}" data-ptype="${esc(t)}">${esc(t === 'All' ? 'All (' + all.length + ')' : t + ' (' + counts(t) + ')')}</button>`).join('')}</div>
+    <div class="card">${list.slice(0, view.placeN).map(x => `<div class="place"><div><b>${esc(x.name)}</b><div class="meta">${esc(x.type)}${x.operator ? ' · ' + esc(x.operator) : ''}</div></div>
+      <a class="chip" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${x.lat}&mlon=${x.lon}#map=16/${x.lat}/${x.lon}">Map</a></div>`).join('') || '<p class="meta">Nothing matches.</p>'}</div>
+    ${list.length > view.placeN ? '<button class="ghost more" id="placeMore">Show more</button>' : ''}
+    <div class="stat">From OpenStreetMap, within ${esc(pl.scope || 'the area')}, saved ${esc(ago(c.placesT))}. The map is kept by volunteers, so some places may be missing or out of date. © OpenStreetMap contributors.</div>`;
+}
+function feedHTML(a, field, kind) {
+  const c = cacheOf(a.id), p = a.profile || {};
+  const items = track(recent(mergeNews((c[field] || []).map(n => ({ ...n, area: n.query === 'Zimbabwe' ? 'Zimbabwe' : a.name }))), 45));
+  if (view.fresh === null) { view.fresh = new Set(items.filter(i => !seen.has(keyOf(i))).map(keyOf)); setTimeout(() => { markSeen(items); badges(); }, 1500); }
+  const fresh = view.fresh;
+  let h = '';
+  if (kind === 'health') {
+    h += `<div class="alert note">These are news headlines about health, not medical advice. Follow the Ministry of Health and Child Care and your nearest clinic.</div>`;
+    if (p.healthNotes?.length) h += `<div class="card"><h2>Health background</h2><ul class="pl">${p.healthNotes.map(x => `<li>${esc(x.t)}${srcLinks(p, x.src)}</li>`).join('')}</ul></div>`;
+    const loc = items.filter(i => i.area !== 'Zimbabwe'), nat = items.filter(i => i.area === 'Zimbabwe');
+    h += `<h3 style="margin:6px 2px 8px">${esc(a.name)} (${loc.length})</h3>` + (loc.map(i => itemCard(i, fresh.has(keyOf(i)))).join('') || '<div class="empty">No local health alerts in the last 45 days.</div>');
+    h += `<h3 style="margin:6px 2px 8px">Across Zimbabwe (${nat.length})</h3>` + (nat.slice(0, 20).map(i => itemCard(i, fresh.has(keyOf(i)))).join('') || '<div class="empty">No national alerts saved.</div>');
+  } else {
+    if (p.economy?.length) h += `<div class="card"><h2>What the area offers</h2><ul class="pl">${p.economy.map(x => `<li>${esc(x.t)}${srcLinks(p, x.src)}</li>`).join('')}</ul></div>`;
+    h += `<h3 style="margin:6px 2px 8px">Jobs, tenders and investment news (${items.length})</h3>` + (items.map(i => itemCard(i, fresh.has(keyOf(i)))).join('') || '<div class="empty">Nothing in the last 45 days.</div>');
+    h += `<div class="card"><h2>Look further</h2><div class="row">
+      ${(p.official || []).map(o => `<a class="chip" target="_blank" rel="noopener" href="${esc(safeUrl(o.url))}">${esc(o.label)} website</a>`).join('')}
+      <a class="chip" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(a.name + ' Zimbabwe vacancies')}">Search vacancies</a>
+      <a class="chip" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(a.name + ' Zimbabwe tender notice')}">Search tenders</a></div>
+      <p class="meta" style="margin-top:8px">Check every job or tender with the organisation itself. Never pay anyone to get a job.</p></div>`;
+  }
+  return h + `<div class="stat">Updated ${esc(ago(c[kind === 'health' ? 'healthT' : 'oppsT']))}. Headlines link to the original publishers.</div>`;
+}
+function renderArea() {
+  const el = $('#area'), areas = selAreas();
+  if (!areas.some(a => a.id === view.areaPick)) view.areaPick = areas[0].id;
+  const a = areaById(view.areaPick);
+  const segs = [['profile', 'Profile'], ['places', 'Schools & clinics'], ['opps', 'Opportunities'], ['health', 'Health alerts']];
+  let h = areas.length > 1 ? `<div class="row scroll" style="margin-bottom:8px">${areas.map(x => `<button class="chip ${x.id === a.id ? 'on' : ''}" data-apick="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>` : '';
+  h += `<div class="seg">${segs.map(([k, l]) => `<button class="chip ${k === view.areaSeg ? 'on' : ''}" data-aseg="${k}">${l}</button>`).join('')}</div>`;
+  h += view.areaSeg === 'profile' ? profileHTML(a) : view.areaSeg === 'places' ? placesHTML(a) : feedHTML(a, view.areaSeg === 'opps' ? 'opps' : 'health', view.areaSeg);
+  el.innerHTML = h + INDEP;
+  const pq = $('#pq'); if (pq) pq.oninput = () => { const p = pq.selectionStart; view.placeQ = pq.value; view.placeN = 60; renderArea(); const n = $('#pq'); n.focus(); n.setSelectionRange(p, p); };
+  if ($('#placeMore')) $('#placeMore').onclick = () => { view.placeN += 60; renderArea(); };
+}
+$('#area').addEventListener('click', e => {
+  const p = e.target.closest('[data-apick]'); if (p) { view.areaPick = p.dataset.apick; view.fresh = null; view.placeType = 'All'; renderArea(); }
+  const s = e.target.closest('[data-aseg]'); if (s) { view.areaSeg = s.dataset.aseg; view.fresh = null; view.placeType = 'All'; view.placeQ = ''; renderArea(); scrollTo(0, 0); }
+  const t = e.target.closest('[data-ptype]'); if (t) { view.placeType = t.dataset.ptype; view.placeN = 60; renderArea(); }
 });
 
 let searchResults = null;

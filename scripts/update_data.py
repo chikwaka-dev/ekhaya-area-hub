@@ -4,8 +4,11 @@
 Runs on a schedule (GitHub Actions, see .github/workflows/update-data.yml).
 For every area in areas.json it collects:
   - news headlines from Google News RSS (headline, source, date, link only)
+  - opportunity headlines (jobs, vacancies, tenders, investment, grants) from Google News RSS
+  - health alert headlines (outbreaks, Ministry of Health notices) from Google News RSS
   - research records from OpenAlex
   - a 7-day weather forecast from Open-Meteo
+  - once a week, schools, clinics and hospitals from OpenStreetMap (Overpass API)
 and writes data/<area id>.json, which the app reads from its own website.
 This avoids the browser limits that stop a web page reading news feeds directly.
 
@@ -29,6 +32,15 @@ PAUSE = 3          # seconds between calls, to stay polite to each service
 KEEP_DAYS = 60     # drop headlines older than this
 MAX_NEWS = 150
 MAX_RESEARCH = 60
+ALERT_DAYS = 45    # keep opportunity and health headlines this long
+PLACES_EVERY_DAYS = 7
+OVERPASS = "https://overpass-api.de/api/interpreter"
+# Places the owner asked not to name in the hub. Matched against place names, case-insensitive.
+HIDE_PLACES = re.compile(r"chindenga", re.I)
+OPP_WORDS = '(vacancy OR vacancies OR jobs OR hiring OR tender OR tenders OR investment OR investor OR grant OR funding OR scholarship OR "business opportunity")'
+HEALTH_WORDS = '(cholera OR malaria OR typhoid OR measles OR mpox OR anthrax OR outbreak OR "health alert" OR vaccination OR immunisation OR bilharzia)'
+NATIONAL_HEALTH = ['"Ministry of Health and Child Care" (outbreak OR cholera OR alert OR measles OR mpox OR typhoid)',
+                   'Zimbabwe (cholera OR mpox OR measles OR anthrax OR typhoid) outbreak']
 
 
 def get(url, timeout=30):
@@ -71,21 +83,43 @@ def parse_rss(xml_bytes, query, area_name):
     return items
 
 
-def fetch_news(area):
+def fetch_rss_queries(queries, area_name, label, kind="News"):
+    """queries: list of (search text sent to Google News, short label kept with each item)."""
     found, errors = [], []
-    for q in area.get("news", []):
+    for raw, q in queries:
         url = "https://news.google.com/rss/search?" + urllib.parse.urlencode(
-            {"q": '"%s"' % q, "hl": "en-ZW", "gl": "ZW", "ceid": "ZW:en"})
+            {"q": raw, "hl": "en-ZW", "gl": "ZW", "ceid": "ZW:en"})
         try:
-            found += parse_rss(get(url), q, area["name"])
-        except Exception as e:  # keep going; old headlines are kept below
-            errors.append("news '%s': %s" % (q, e))
+            for it in parse_rss(get(url), q, area_name):
+                it["kind"] = kind
+                found.append(it)
+        except Exception as e:  # keep going; old items are kept below
+            errors.append("%s '%s': %s" % (label, q, e))
         time.sleep(PAUSE)
     return found, errors
 
 
-def merge_news(old, new):
-    cutoff = datetime.now(timezone.utc) - timedelta(days=KEEP_DAYS)
+def fetch_news(area):
+    return fetch_rss_queries([('"%s"' % q, q) for q in area.get("news", [])], area["name"], "news")
+
+
+def place_names(area):
+    return area.get("alertNames") or area.get("news", [area["name"]])[:2]
+
+
+def fetch_opps(area):
+    qs = [('"%s" %s when:60d' % (n, OPP_WORDS), n) for n in place_names(area)]
+    return fetch_rss_queries(qs, area["name"], "opportunities", "Opportunity")
+
+
+def fetch_health(area):
+    qs = [('"%s" %s when:60d' % (n, HEALTH_WORDS), n) for n in place_names(area)]
+    qs += [(q + " when:30d", "Zimbabwe") for q in NATIONAL_HEALTH]
+    return fetch_rss_queries(qs, area["name"], "health", "Health")
+
+
+def merge_news(old, new, days=KEEP_DAYS):
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
     seen, out = set(), []
     for it in new + old:
         key = norm(it.get("title"))
@@ -148,6 +182,85 @@ def fetch_weather(area):
         return None, ["weather: %s" % e]
 
 
+# ---------------- places (OpenStreetMap) ----------------
+PLACE_FILTER = ('nwr["amenity"~"^(school|college|university|kindergarten|clinic|hospital|doctors|pharmacy)$"]{A};'
+                'nwr["healthcare"~"^(clinic|hospital|centre|doctor|pharmacy)$"]{A};')
+
+
+def overpass(query):
+    body = urllib.parse.urlencode({"data": query}).encode()
+    req = urllib.request.Request(OVERPASS, data=body, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return json.loads(r.read())
+
+
+def classify(tags):
+    a, h = tags.get("amenity", ""), tags.get("healthcare", "")
+    if a in ("hospital",) or h == "hospital":
+        return "health", "Hospital"
+    if a in ("clinic", "doctors") or h in ("clinic", "centre", "doctor"):
+        return "health", "Clinic"
+    if a == "pharmacy" or h == "pharmacy":
+        return "health", "Pharmacy"
+    if a in ("college", "university"):
+        return "schools", "College"
+    if a == "kindergarten":
+        return "schools", "Pre-school"
+    if a == "school":
+        lvl = (tags.get("isced:level") or tags.get("school:level") or "").lower()
+        nm = (tags.get("name") or "").lower()
+        if "secondary" in nm or "high" in nm or "secondary" in lvl or lvl in ("2", "3", "2;3"):
+            return "schools", "Secondary"
+        if "primary" in nm or "primary" in lvl or lvl == "1":
+            return "schools", "Primary"
+        return "schools", "School"
+    return None, None
+
+
+def fetch_places(area):
+    """Schools, clinics and hospitals inside the district boundary, or within radiusKm of the centre."""
+    q_area, used = None, ""
+    osm_name = area.get("osmArea")
+    out, errors = {"schools": [], "health": []}, []
+    data = None
+    try:
+        if osm_name:
+            q_area = ('[out:json][timeout:90];area["boundary"="administrative"]["name"~"^%s( District)?$"]->.a;(%s);out center tags;'
+                      % (re.escape(osm_name), PLACE_FILTER.format(A="(area.a)")))
+            data = overpass(q_area)
+            used = "the %s area boundary" % osm_name
+        if not data or not data.get("elements"):
+            time.sleep(PAUSE)
+            r = int(area.get("radiusKm", 20)) * 1000
+            data = overpass('[out:json][timeout:90];(%s);out center tags;'
+                            % PLACE_FILTER.format(A="(around:%d,%s,%s)" % (r, area["lat"], area["lon"])))
+            used = "%d km of %s centre" % (r // 1000, area["name"])
+    except Exception as e:
+        return None, ["places: %s" % e]
+    seen = set()
+    for el in data.get("elements", []):
+        t = el.get("tags") or {}
+        name = (t.get("name") or t.get("name:en") or "").strip()
+        if not name or HIDE_PLACES.search(name):
+            continue
+        group, kind = classify(t)
+        if not group:
+            continue
+        lat = el.get("lat") or (el.get("center") or {}).get("lat")
+        lon = el.get("lon") or (el.get("center") or {}).get("lon")
+        key = (group, name.lower())
+        if key in seen or lat is None:
+            continue
+        seen.add(key)
+        out[group].append({"name": name, "type": kind, "operator": t.get("operator", "")[:80],
+                           "lat": round(lat, 5), "lon": round(lon, 5)})
+    for g in out:
+        out[g].sort(key=lambda x: (x["type"], x["name"]))
+    out["scope"] = used
+    out["source"] = "OpenStreetMap contributors (ODbL)"
+    return out, errors
+
+
 def main():
     with open(os.path.join(ROOT, "areas.json"), encoding="utf-8") as f:
         areas = json.load(f)["areas"]
@@ -163,8 +276,22 @@ def main():
             except Exception:
                 old = {}
         news, e1 = fetch_news(area)
+        opps, e4 = fetch_opps(area)
+        health, e5 = fetch_health(area)
         research, e2 = fetch_research(area)
         weather, e3 = fetch_weather(area)
+        places, e6 = old.get("places"), []
+        stale = True
+        try:
+            stale = datetime.now(timezone.utc) - datetime.strptime(old.get("placesUpdated") or "", "%Y-%m-%dT%H:%M:%SZ").replace(
+                tzinfo=timezone.utc) > timedelta(days=PLACES_EVERY_DAYS)
+        except ValueError:
+            pass
+        if stale or os.environ.get("FORCE_PLACES"):
+            got, e6 = fetch_places(area)
+            if got and (got["schools"] or got["health"]):
+                places = got
+                old["placesUpdated"] = now_iso()
         out = {
             "area": area["id"],
             "name": area["name"],
@@ -175,14 +302,24 @@ def main():
             "researchUpdated": now_iso() if research else old.get("researchUpdated"),
             "weather": weather or old.get("weather"),
             "weatherUpdated": now_iso() if weather else old.get("weatherUpdated"),
-            "errors": e1 + e2 + e3,
+            "opps": merge_news(old.get("opps", []), opps, ALERT_DAYS)[:80],
+            "oppsUpdated": now_iso() if opps or not e4 else old.get("oppsUpdated"),
+            "health": merge_news(old.get("health", []), health, ALERT_DAYS)[:80],
+            "healthUpdated": now_iso() if health or not e5 else old.get("healthUpdated"),
+            "places": places,
+            "placesUpdated": old.get("placesUpdated"),
+            "errors": e1 + e2 + e3 + e4 + e5 + e6,
         }
         with open(path, "w", encoding="utf-8") as f:
             json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
         index.append({"id": area["id"], "name": area["name"], "updated": out["updated"],
-                      "news": len(out["news"]), "research": len(out["research"]), "errors": len(out["errors"])})
-        print("%s: %d headlines, %d research, weather %s, %d problems" % (
-            area["name"], len(out["news"]), len(out["research"]), "ok" if weather else "kept old", len(out["errors"])))
+                      "news": len(out["news"]), "research": len(out["research"]), "opps": len(out["opps"]),
+                      "health": len(out["health"]), "errors": len(out["errors"])})
+        pl = out["places"] or {}
+        print("%s: %d headlines, %d opportunities, %d health, %d research, weather %s, places %d schools/%d health (%s), %d problems" % (
+            area["name"], len(out["news"]), len(out["opps"]), len(out["health"]), len(out["research"]),
+            "ok" if weather else "kept old", len(pl.get("schools", [])), len(pl.get("health", [])), pl.get("scope", "none"),
+            len(out["errors"])))
         for e in out["errors"]:
             print("   ", e)
     with open(os.path.join(DATA, "index.json"), "w", encoding="utf-8") as f:

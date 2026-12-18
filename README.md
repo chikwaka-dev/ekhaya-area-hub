@@ -22,6 +22,7 @@ After that, the job runs by itself every hour. GitHub sometimes runs it a little
 - **Today:** weather for each area, warnings (heavy rain, strong wind, heat), the latest headlines and research, and quick links to videos, Facebook, Google Scholar, photos and the map.
 - **Weather:** tap a bar in the rain chart to see that hour; tap a day to see it hour by hour.
 - **News:** search, filter by area or newspaper, or show only new headlines.
+- **Area:** a profile of each area (history, wards, chiefs, schools, missions, clinics, economy) with a numbered source on every fact; **Schools & clinics** from OpenStreetMap with a map link for each; **Opportunities** (jobs, tenders, investment news) and **Health alerts** (local and national) updated every hour. Recent health alerts also show on Today.
 - **Research:** filter by topic, sort by newest or most cited, show only papers that are free to read, or search any topic online (for example "Chikwaka history").
 - **Saved:** keep headlines and papers, search them, and share the whole list on WhatsApp.
 - **⟳** updates now. **⚙ Data saver** uses only the small hourly files, to save airtime.
@@ -30,6 +31,10 @@ After that, the job runs by itself every hour. GitHub sometimes runs it a little
 Edit `areas.json` on GitHub (the map point, the search words for news, and the research topics). The hourly job and every phone pick up the change on the next update.
 
 ## Things to know
+- eKhaya Area Hub is an independent community page. It is not an official council, government or traditional authority site, and it carries no council logos or crests.
+- Area profiles live in `areas.json` under `profile`. Add a fact only with a public source, and add the source to that area's `sources` list. Headmen and village heads are left as "Not listed yet" until a public source names them.
+- Schools and clinics come from OpenStreetMap (© OpenStreetMap contributors, ODbL) and refresh once a week. Places whose names match `HIDE_PLACES` in `scripts/update_data.py` are never shown.
+- Health alerts are news headlines, not medical advice.
 - Headlines link to the original newspapers. The app never copies whole articles.
 - Weather comes from Open-Meteo, which is free for non-commercial use (CC BY 4.0). Research comes from OpenAlex. Google News feeds are for personal, non-commercial use. Do not sell this app.
 - Google sometimes refuses automated requests. When that happens the job keeps the headlines it already has and tries again the next hour.
