@@ -205,12 +205,20 @@
    "osmArea": "Goromonzi",
    "radiusKm": 20,
    "profile": {
-    "summary": "Goromonzi District is in Mashonaland East, just east of Harare. Goromonzi centre is about 32 km south-east of the city and is the district's administrative centre. It is a peri-urban district and the most populated in the province. It borders Harare to the west and Seke, Marondera, Murehwa, Shamva, Bindura and Mazowe districts.",
+    "summary": "Goromonzi District is in Mashonaland East, just east of Harare. Goromonzi centre is about 32 km south-east of the city and is the district's administrative centre. It is a peri-urban district and the most populated in the province. It borders Harare to the west and Seke, Marondera, Murehwa, Shamva, Bindura and Mazowe districts. It is urbanising fast: Domboshava, Juru, Goromonzi, Bromley and Melfort are the main growing centres, and the Harare–Mutare and Harare–Mutoko highways run through it.",
     "facts": [
      {
       "label": "Population",
-      "value": "386,203 (2022 census)",
-      "src": 0
+      "value": "386,203 in 101,631 households (2022 census)",
+      "src": [
+       0,
+       11
+      ]
+     },
+     {
+      "label": "Growth",
+      "value": "147,159 (1992) to 386,203 (2022)",
+      "src": 11
      },
      {
       "label": "Wards",
@@ -232,8 +240,11 @@
      },
      {
       "label": "Rainfall",
-      "value": "750–900 mm a year, natural region IIa",
-      "src": 10
+      "value": "750–900 mm, mostly November to April",
+      "src": [
+       10,
+       11
+      ]
      },
      {
       "label": "Schools (2021)",
@@ -273,6 +284,14 @@
       "src": 0
      },
      {
+      "t": "Fast Track Land Reform cut large-scale commercial farms from 155,437 ha (58% of the district) to 9,655 ha (3.8%). A2 farms now hold about 41% of the land and communal areas about 35%.",
+      "src": 11
+     },
+     {
+      "t": "Ngomakurira Hills Ecotourism Project in Chinamhora communal lands started in 2002 under CAMPFIRE, with National Museums and Monuments, which manages the heritage site.",
+      "src": 11
+     },
+     {
       "t": "Work on Kunzvi Dam in Rusike ward (18) began in 2012. It was still being built in 2022.",
       "src": 10
      },
@@ -283,40 +302,45 @@
      {
       "t": "Prospect Resources' Arcadia Lithium Mine in Vuta ward (13) was commissioned on 28 November 2018.",
       "src": 10
+     },
+     {
+      "t": "Between 2012 and 2022 Ruwa ward grew from 27,012 to 107,087 people and Murape ward (Domboshava) from 30,490 to 67,097. Cromlet ward shrank by about a third.",
+      "src": 11
      }
     ],
     "wards": {
      "count": 25,
      "names": [
-      "Munyawiri",
-      "Mawanga",
-      "Shumba",
-      "Murape",
-      "Pote",
-      "Glenforest",
-      "Munhenga",
-      "Remari",
-      "Ivordale",
-      "Dzvete",
-      "Gutu",
-      "Mwanza",
-      "Vhuta",
-      "Cromlet (Arcturus)",
-      "Chishawasha",
-      "Chinyika",
-      "Goromonzi",
-      "Rusike",
-      "Shangure",
-      "Melfort",
-      "Great Bromley",
-      "Bromley",
-      "Twentydales",
-      "Mandalay",
-      "Ruwa"
+      "Munyawiri (8,932)",
+      "Mawanga (21,326)",
+      "Shumba (5,891)",
+      "Murape (67,097)",
+      "Pote (8,777)",
+      "Glenforest (19,677)",
+      "Munhenga (9,040)",
+      "Remari (6,076)",
+      "Ivordale (4,635)",
+      "Dzvete (7,438)",
+      "Gutu (9,643)",
+      "Mwanza (18,178)",
+      "Vhuta (3,418)",
+      "Cromlet (Arcturus) (6,218)",
+      "Chishawasha (6,777)",
+      "Chinyika (26,093)",
+      "Goromonzi (5,503)",
+      "Rusike (8,515)",
+      "Shangure (269)",
+      "Melfort (5,433)",
+      "Great Bromley (4,343)",
+      "Bromley (7,827)",
+      "Twentydales (12,947)",
+      "Mandalay (5,063)",
+      "Ruwa (107,087)"
      ],
-     "note": "Ward numbers and names as given in the 2022 district food and nutrition profile. Some of its tables swap wards 21 and 22. Open Council's May 2024 list uses some other names, such as Zimbiru, Nyamande and Caledonia A to D, and part of ward 25 is now called Caledonia.",
+     "note": "Ward numbers and names as given in the 2022 district food and nutrition profile, with each ward's 2022 census population from the 2024 master plan study. Communal wards are 1–5, 10–12 and 16–18. The rest are resettlement (A1 and A2) land. Some tables swap wards 21 and 22, and Open Council's May 2024 list uses some other names, such as Zimbiru, Nyamande and Caledonia A to D.",
      "src": [
       10,
+      11,
       1
      ]
     },
@@ -335,6 +359,21 @@
      "villageHeads": "Not listed yet. No public source found so far names the village heads."
     },
     "institutions": [
+     {
+      "name": "Domboshava rock paintings",
+      "what": "The district's best-known tourist site",
+      "src": 11
+     },
+     {
+      "name": "Ngomakurira Hills",
+      "what": "Heritage site and community ecotourism project: caves, hiking, bird watching, village tours",
+      "src": 11
+     },
+     {
+      "name": "Mbizi Game Park",
+      "what": "Privately owned game park",
+      "src": 11
+     },
      {
       "name": "Goromonzi High School",
       "what": "Government boarding high school, founded 1946",
@@ -408,6 +447,26 @@
      {
       "t": "Average poverty is 62.4%, highest in Munyawiri ward (1) and lowest in Glen Forest (6). In 2020/21, 57% of rural households were short of food.",
       "src": 10
+     },
+     {
+      "t": "Chikwaka Communal Dairy in Gutu ward (11), near Juru, buys milk twice a day from villagers who keep their own cows. It had 24 members and about 400 litres a month at the time of the 2024 study.",
+      "src": 11
+     },
+     {
+      "t": "Near Harare, many households earn from brick moulding, selling pit and river sand, and selling firewood to the new suburbs. The study warns this is damaging fields, rivers and trees such as muzhanje and muhacha.",
+      "src": 11
+     },
+     {
+      "t": "The council has banned the sale of communal land, but sales continue around Domboshava and Goromonzi. Buyers there may not get secure rights.",
+      "src": 11
+     },
+     {
+      "t": "Built-up land rose from 3.2% of the district in 2007 to almost 9% in 2024, while wetlands fell from 6.5% to almost nothing.",
+      "src": 11
+     },
+     {
+      "t": "The planned Kunzvi Dam water canal to Harare, and traffic on the two highways, are named in the study as places for new business corridors.",
+      "src": 11
      }
     ],
     "healthNotes": [
@@ -434,6 +493,10 @@
      {
       "t": "89% of households have basic water and 83% have improved toilets. Wards 1 to 4 face landslide risk, and wards 22 and 23 face flood risk.",
       "src": 10
+     },
+     {
+      "t": "Fast, unplanned building around Domboshava and Goromonzi is outpacing water and sanitation, which the 2024 study calls a health threat.",
+      "src": 11
      }
     ],
     "sources": [
@@ -479,6 +542,10 @@
      },
      {
       "label": "Goromonzi District Food and Nutrition Security Profile, 2022. © Food and Nutrition Council (Government of Zimbabwe), with WFP. Its population figures are projections from the 2012 census.",
+      "url": ""
+     },
+     {
+      "label": "Goromonzi Rural District Master Plan: Report of Study, 23 September 2024, prepared for Goromonzi Rural District Council by Arup Zimbabwe.",
       "url": ""
      }
     ],
