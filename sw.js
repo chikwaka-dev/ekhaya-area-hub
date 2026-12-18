@@ -1,5 +1,5 @@
 /* eKhaya Area Hub service worker: keeps the app and its data files for offline use. */
-const CACHE = 'ekhaya-area-hub-v7';
+const CACHE = 'ekhaya-area-hub-v8';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './areas.json'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });

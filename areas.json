@@ -23,12 +23,17 @@
    "osmArea": "Mutoko",
    "radiusKm": 30,
    "profile": {
-    "summary": "Mutoko is in Mashonaland East, about 143 km north-east of Harare on the Harare–Nyamapanda highway and about 90 km from the Mozambique border.",
+    "summary": "Mutoko is in Mashonaland East, about 143 km north-east of Harare on the Harare–Nyamapanda highway and about 90 km from the Mozambique border. The land is mountainous with plenty of black granite. The main rivers are the Nyadire, Nyamuzizi and Nyagadzi. It borders Uzumba-Maramba-Pfungwe to the north, Mudzi to the east, Nyanga to the south and Murewa to the west.",
     "facts": [
      {
       "label": "Population",
       "value": "161,091 (2022 census)",
       "src": 0
+     },
+     {
+      "label": "2012 census",
+      "value": "146,127 in 35,113 households",
+      "src": 6
      },
      {
       "label": "Wards",
@@ -44,6 +49,26 @@
       "label": "Province",
       "value": "Mashonaland East",
       "src": 2
+     },
+     {
+      "label": "Rainfall",
+      "value": "450–1,050 mm; most of the district is in drier regions III and IV",
+      "src": 6
+     },
+     {
+      "label": "Schools",
+      "value": "84 primary, 44 secondary, 79 ECD centres",
+      "src": 6
+     },
+     {
+      "label": "Health facilities",
+      "value": "28 (2021)",
+      "src": 6
+     },
+     {
+      "label": "Trading places",
+      "value": "107 business centres, 6 service centres, 1 growth point",
+      "src": 6
      }
     ],
     "history": [
@@ -76,21 +101,57 @@
     ],
     "wards": {
      "count": 29,
-     "names": [],
-     "note": "The council lists Wards 1 to 29 but has not yet published ward names or councillors on its ward pages.",
-     "src": 1
+     "names": [
+      "Charewa B (4,197)",
+      "Ward 2 (7,233)",
+      "Charewa A (4,435)",
+      "Kawere (5,107)",
+      "Nyamuganhu (4,154)",
+      "Kabasa B (1,832)",
+      "Kabasa A (4,922)",
+      "Mbudzi B (2,784)",
+      "Chimoyo C (3,371)",
+      "Nyamutsahuni (3,688)",
+      "Nyamukapa (4,618)",
+      "Mawanga (5,260)",
+      "Mbudzi A (3,075)",
+      "Chimoyo A (4,289)",
+      "Chimoyo B (3,803)",
+      "Chiwore (6,732)",
+      "Nyahunure (5,193)",
+      "Nyamanza B (8,548)",
+      "Nyamanza A (6,916)",
+      "Mutoko Centre (12,302)",
+      "Gumbure/Mutambwe (767)",
+      "Nyahondo (1,514)",
+      "Marira (958)",
+      "Matedza (864)",
+      "Nyadire (9,382)",
+      "Hoyuyu Mangondo (6,252)",
+      "Hoyuyu Clearwin (8,198)",
+      "Nyamuzizi (5,389)",
+      "Hoyuyu Luckdip (10,344)"
+     ],
+     "note": "Ward names and 2012 census populations from the 2022 district food and nutrition profile. One of its tables swaps the A and B names for Charewa and Kabasa. 19 wards are communal, 5 resettlement and 4 small-scale farming, with Mutoko Centre as the growth point.",
+     "src": [
+      6,
+      1
+     ]
     },
     "leaders": {
      "chiefs": [
-      "Mutoko",
-      "Charewa",
-      "Chimoyo",
-      "Nechombo"
+      "Mutoko (8 wards)",
+      "Charehwa (7 wards)",
+      "Chimoyo (6 wards)",
+      "Nechombo (1 ward)"
      ],
-     "chiefsNote": "Chieftainships listed for the Mutoko area in an older copy of Wikipedia's list. Current office holders are not shown here. Check with the District Development Coordinator's office.",
-     "chiefsSrc": 4,
-     "headmen": "Not listed yet. No public source found so far names the headmen.",
-     "villageHeads": "Not listed yet. No public source found so far names the village heads."
+     "chiefsNote": "Ward counts come from the 2022 district food and nutrition profile. The older Wikipedia list spells Charehwa as Charewa. Current office holders are not shown here. Check with the District Development Coordinator's office.",
+     "chiefsSrc": [
+      4,
+      6
+     ],
+     "headmen": "The 2022 district profile [7] counts 16 headmen: 8 under Chief Mutoko, 5 under Chief Charehwa, 3 under Chief Chimoyo and none under Chief Nechombo. No public source found so far names them.",
+     "villageHeads": "The 2022 district profile [7] counts 571 village heads: 234 under Chief Mutoko, 164 under Chief Charehwa, 150 under Chief Chimoyo and 23 under Chief Nechombo. No public source found so far names them."
     },
     "institutions": [
      {
@@ -122,6 +183,26 @@
       "name": "Katsukunya, Kapondoro, Mushimbo, Kushinga",
       "what": "Rural health facilities named in a 2020 malaria spraying report",
       "src": 5
+     },
+     {
+      "name": "Hospitals",
+      "what": "Mutoko District Hospital (ward 20), Nyadire and Luisa Guidotti mission hospitals (wards 25 and 16), and Nyamuzuwe and Makosa rural hospitals (wards 7 and 15)",
+      "src": 6
+     },
+     {
+      "name": "Wards with no health facility",
+      "what": "Wards 5, 6, 13, 18 and 23 had none in 2021",
+      "src": 6
+     },
+     {
+      "name": "Mutoko Ruins",
+      "what": "Heritage and tourism site in Mawanga ward (12)",
+      "src": 6
+     },
+     {
+      "name": "Produce markets",
+      "what": "Cornerstore, Lot Musika, Gwanza and Makosa markets for vegetables. The Grain Marketing Board depot is at Mutoko Centre",
+      "src": 6
      }
     ],
     "economy": [
@@ -135,12 +216,56 @@
      {
       "t": "In November 2026 the council issued an 'Invest in Mutoko' prospectus naming black granite, solar power, horticulture and commercial property.",
       "src": 1
+     },
+     {
+      "t": "Granite quarries in wards 2, 3, 5, 6, 7, 8, 10, 11, 13 and 17 employ local people, but the pits are left unrehabilitated and fill with water in the rains.",
+      "src": 6
+     },
+     {
+      "t": "Main crops are maize, groundnuts, tobacco and cotton. Vegetables go mainly to Harare. Horticulture work reaches about 75% of households in wards 1, 2, 4, 6, 8, 13, 17, 25 and 26.",
+      "src": 6
+     },
+     {
+      "t": "The district has 8 irrigation schemes, 6 of them in Nyadire ward (25). Most of its 14 main dams are silted. Fishing happens at the big dams in wards 10, 21 and 25.",
+      "src": 6
+     },
+     {
+      "t": "There are no organised livestock markets, and Harare abattoirs come to buy cattle. Cattle averaged about US$300 in 2022. The district has 898 beehives, 330 fodder producers, 5 feedlots and 77 dip tanks.",
+      "src": 6
+     },
+     {
+      "t": "District plans in the 2022 profile: a canning factory at Mutoko Centre, new irrigation schemes in wards 10, 25 and 29, new dams in wards 8 and 29, new clinics in 10 wards, new schools and about 1,300 km of road repairs.",
+      "src": 6
+     },
+     {
+      "t": "About 81% of households were poor (Poverty Atlas 2015), most in ward 19 (92%) and least in Mutoko Centre (58%). In 2021, 9% were expected to be short of food in the lean season.",
+      "src": 6
      }
     ],
     "healthNotes": [
      {
       "t": "Mutoko has malaria. Cases rose to 14,806 in the 2020 season, and indoor spraying covered nineteen wards.",
       "src": 5
+     },
+     {
+      "t": "Most common illnesses in 2021: malaria (the most cases), Covid-19, diarrhoea, kwashiorkor, HIV, high blood pressure, diabetes, heart disease, arthritis and cancer.",
+      "src": 6
+     },
+     {
+      "t": "About 13.9% of adults live with HIV (2018 estimate), and 27% of young children are stunted (2021).",
+      "src": 6
+     },
+     {
+      "t": "Only 48% of households have any toilet and 19% a safe one. About 1.3% have a working hand-washing station.",
+      "src": 6
+     },
+     {
+      "t": "576 boreholes work and 295 are broken or dry. Water-filled quarry pits raise the risk of drowning and mosquitoes.",
+      "src": 6
+     },
+     {
+      "t": "Road accidents are a known hazard in wards 4, 8, 11, 12, 13, 20 and 25 to 27.",
+      "src": 6
      }
     ],
     "sources": [
@@ -167,6 +292,10 @@
      {
       "label": "Pindula News: Mutoko malaria spraying, May 2020",
       "url": "https://news.pindula.co.zw/Mutoko"
+     },
+     {
+      "label": "Mutoko District Food and Nutrition Security Profile, 2022. © Food and Nutrition Council (Government of Zimbabwe), with WFP. Ward populations in it are from the 2012 census.",
+      "url": ""
      }
     ],
     "official": [
@@ -260,6 +389,16 @@
       "label": "Growth point",
       "value": "Juru",
       "src": 10
+     },
+     {
+      "label": "Electricity",
+      "value": "21% grid, 41% off-grid, 38% none",
+      "src": 11
+     },
+     {
+      "label": "Internet at home",
+      "value": "13% of households",
+      "src": 11
      }
     ],
     "history": [
@@ -375,6 +514,11 @@
       "src": 11
      },
      {
+      "name": "Heritage and sacred sites",
+      "what": "Yellow Jacket Ruins, Muwanga rock paintings, Ruchera Caves, Ninga sacred burial site in Chinyika, ancestral grave shrines, Mermaids Pool and the District Heroes Acre",
+      "src": 11
+     },
+     {
       "name": "Goromonzi High School",
       "what": "Government boarding high school, founded 1946",
       "src": 4
@@ -413,6 +557,11 @@
       "name": "Homes for children and older people",
       "what": "Makumbe, Domboshava, Shearly Cripps and Ivordale children's homes, Tirivanhu Home (ward 25) and Melfort Old People's Home (ward 20)",
       "src": 10
+     },
+     {
+      "name": "Boreholes",
+      "what": "539 boreholes are the main source of safe water. 84% of people live within 500 m of a water point",
+      "src": 11
      }
     ],
     "economy": [
@@ -467,6 +616,26 @@
      {
       "t": "The planned Kunzvi Dam water canal to Harare, and traffic on the two highways, are named in the study as places for new business corridors.",
       "src": 11
+     },
+     {
+      "t": "About 9,360 ha is irrigated, three quarters of it on A2 farms and only 1% in communal areas. The district has 7 abattoirs; Binder Abattoir in Chinyika ward (16) employs about 150 people and buys cattle from as far as Mutoko.",
+      "src": 11
+     },
+     {
+      "t": "Mine claims cover about 27,230 ha, with large blocks in wards 7, 13, 20 and 25 and in communal wards 2, 3 and 8. Besides Arcadia and Arcturus, the study lists Ceylon, Gladstone, Golden Shower, Uno and Viceroy among the district's mines.",
+      "src": 11
+     },
+     {
+      "t": "National Railways of Zimbabwe has proposed a new line from Harare through Murehwa, Mutoko and Nyamapanda to Moatize in Mozambique.",
+      "src": 11
+     },
+     {
+      "t": "Econet has the widest phone coverage. Shumba ward (3) has poor signal on every network.",
+      "src": 11
+     },
+     {
+      "t": "Some children live more than 5 km from a school. The largest such gap is on the A2 farms of Vhuta ward (13).",
+      "src": 11
      }
     ],
     "healthNotes": [
@@ -496,6 +665,10 @@
      },
      {
       "t": "Fast, unplanned building around Domboshava and Goromonzi is outpacing water and sanitation, which the 2024 study calls a health threat.",
+      "src": 11
+     },
+     {
+      "t": "Livestock diseases by ward in the 2024 study: theileriosis in 13, 14, 18, 20 and 22, lumpy skin in 16, 18, 20 and 22, rabies in 14, 17 and 22, and heartwater in 12 and 13.",
       "src": 11
      }
     ],
@@ -545,7 +718,7 @@
       "url": ""
      },
      {
-      "label": "Goromonzi Rural District Master Plan: Report of Study, 23 September 2024, prepared for Goromonzi Rural District Council by Arup Zimbabwe.",
+      "label": "Goromonzi Rural District Master Plan: Report of Study (parts 1 and 2), 23 September 2024, prepared for Goromonzi Rural District Council by Arup Zimbabwe.",
       "url": ""
      }
     ],
