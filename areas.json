@@ -1,0 +1,20 @@
+{
+  "areas": [
+    {
+      "id": "mutoko",
+      "name": "Mutoko",
+      "lat": -17.397,
+      "lon": 32.227,
+      "news": ["Mutoko", "Mutoko District", "Mutoko Rural District Council", "Mutoko Mashonaland East"],
+      "research": ["Mutoko", "Mutoko Zimbabwe agriculture", "Mutoko granite"]
+    },
+    {
+      "id": "goromonzi",
+      "name": "Goromonzi",
+      "lat": -17.855,
+      "lon": 31.376,
+      "news": ["Goromonzi", "Goromonzi District", "Goromonzi Rural District Council", "Chikwaka"],
+      "research": ["Goromonzi", "Chikwaka", "Goromonzi Zimbabwe agriculture"]
+    }
+  ]
+}

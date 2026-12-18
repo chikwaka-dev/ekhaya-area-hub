@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>eKhaya Area Hub</title>
+<meta name="description" content="News, research and weather for Mutoko, Goromonzi and any area you add, with offline reading.">
+<meta name="theme-color" content="#1f6b3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<style>
+:root{--bg:#f6f3ea;--card:#fff;--ink:#1d2a22;--mute:#5d6b62;--line:#e2ddcc;--green:#1f6b3a;--gold:#f2b632;--warn:#b4440f;--soft:#eef4ef}
+@media(prefers-color-scheme:dark){:root{--bg:#121a15;--card:#1b261f;--ink:#e9efe9;--mute:#9db0a3;--line:#2b3a30;--green:#4fb072;--warn:#f08a54;--soft:#203027}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:84px}
+header{background:var(--green);color:#fff;padding:12px 14px 10px;padding-top:max(12px,env(safe-area-inset-top));position:sticky;top:0;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.top{display:flex;align-items:center;gap:10px}
+.top h1{margin:0;font-size:19px;flex:1}
+.top small{display:block;font-size:11.5px;font-weight:400;opacity:.85}
+.iconbtn{background:rgba(255,255,255,.15);border:none;color:#fff;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer;flex:none}
+.iconbtn.spin span{display:inline-block;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.areas{display:flex;gap:6px;overflow-x:auto;margin-top:9px;padding-bottom:2px;scrollbar-width:none}
+.areas::-webkit-scrollbar{display:none}
+.achip{flex:none;border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;padding:5px 12px;border-radius:99px;font-size:13.5px;cursor:pointer}
+.achip.on{background:#fff;color:#1f6b3a;font-weight:600}
+.status{font-size:12px;opacity:.9;margin-top:7px;display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#7ee08f;display:inline-block}
+.dot.off{background:#f2b632}
+main{padding:12px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 4px;font-size:16px;line-height:1.3}
+.card h2{margin:0 0 8px;font-size:17px}
+.meta{font-size:12.5px;color:var(--mute)}
+.card p{margin:6px 0 0;font-size:14.5px}
+a{color:var(--green)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:99px;font-size:13.5px;cursor:pointer;text-decoration:none;display:inline-block}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+input[type=search],input[type=text],select{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
+select{width:auto;padding:7px 10px;font-size:14px}
+.bar{display:flex;gap:8px;margin-bottom:10px}
+.bar input{flex:1}
+button.main{background:var(--green);color:#fff;border:none;border-radius:12px;padding:10px 14px;font-size:15px;cursor:pointer}
+button.ghost{background:none;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:9px 14px;font-size:14px;cursor:pointer}
+button.act{background:none;border:none;color:var(--mute);font-size:13px;padding:4px 0;margin-right:14px;cursor:pointer}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;background:none;border:none;padding:8px 2px 8px;font-size:11.5px;color:var(--mute);cursor:pointer;position:relative}
+nav button b{display:block;font-size:20px;font-weight:400}
+nav button.on{color:var(--green);font-weight:600}
+nav i{position:absolute;top:4px;left:50%;margin-left:6px;background:var(--warn);color:#fff;font-style:normal;font-size:10.5px;font-weight:700;border-radius:99px;padding:1px 6px;min-width:18px}
+.new{background:var(--gold);color:#3a2a00;font-size:10.5px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:2px}
+.tag{background:var(--soft);color:var(--green);font-size:11px;font-weight:600;border-radius:6px;padding:1px 6px;margin-right:6px}
+.big{font-size:50px;line-height:1;font-weight:300}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.grid div{background:var(--bg);border-radius:10px;padding:8px;text-align:center;font-size:13px}
+.grid b{display:block;font-size:15px}
+.day{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px;cursor:pointer;gap:6px}
+.day:first-of-type{border-top:none}
+.hours{background:var(--bg);border-radius:10px;padding:6px 10px;margin:0 0 8px;font-size:13.5px}
+.hours div{display:flex;justify-content:space-between;padding:4px 0}
+.alert{border-left:4px solid var(--warn);background:var(--card);padding:10px 12px;border-radius:10px;margin-bottom:10px;font-size:14px}
+.note{border-left:4px solid var(--gold)}
+.empty{text-align:center;color:var(--mute);padding:28px 10px}
+.stat{font-size:12px;color:var(--mute);text-align:center;margin:6px 0 12px}
+.hide{display:none!important}
+.mini{display:flex;align-items:center;gap:12px}
+.mini .t{font-size:34px;font-weight:300;line-height:1}
+.mini .i{font-size:36px}
+svg.chart{width:100%;height:120px;display:block;margin-top:6px;touch-action:manipulation}
+svg.chart rect{fill:var(--green);opacity:.75;cursor:pointer}
+svg.chart rect.sel{fill:var(--gold);opacity:1}
+svg.chart text{fill:var(--mute);font-size:10px}
+.tip{font-size:13px;color:var(--mute);min-height:18px;margin-top:4px}
+dialog{border:none;border-radius:16px;padding:0;width:min(520px,94vw);background:var(--card);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:16px}
+.dlg h2{margin:0 0 10px;font-size:18px}
+.set{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);gap:10px}
+.set:first-of-type{border-top:none}
+.res{padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:8px;cursor:pointer}
+.res:hover{border-color:var(--green)}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#1d2a22;color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;z-index:20;max-width:92vw;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.more{display:block;width:100%;margin:4px 0 14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>eKhaya Area Hub<small>Building Knowledge. Empowering Communities.</small></h1>
+    <button class="iconbtn" id="refreshBtn" title="Update now" aria-label="Update now"><span>⟳</span></button>
+    <button class="iconbtn" id="setBtn" title="Settings" aria-label="Settings">⚙</button>
+  </div>
+  <div class="areas" id="areaChips"></div>
+  <div class="status"><span class="dot" id="netDot"></span><span id="statusText">Starting…</span></div>
+</header>
+
+<main>
+  <section id="today"></section>
+  <section id="weather" class="hide"></section>
+  <section id="news" class="hide"></section>
+  <section id="research" class="hide"></section>
+  <section id="saved" class="hide"></section>
+</main>
+
+<nav id="nav">
+  <button data-t="today" class="on"><b>⌂</b>Today</button>
+  <button data-t="weather"><b>☀</b>Weather</button>
+  <button data-t="news"><b>📰</b>News<i id="bNews" class="hide"></i></button>
+  <button data-t="research"><b>📚</b>Research<i id="bRes" class="hide"></i></button>
+  <button data-t="saved"><b>★</b>Saved</button>
+</nav>
+
+<dialog id="setDlg"><div class="dlg">
+  <h2>Settings</h2>
+  <div class="set"><div>Check for updates<div class="meta">Only while the app is open and online</div></div>
+    <select id="intSel"><option value="15">Every 15 min</option><option value="30">Every 30 min</option><option value="60">Every hour</option><option value="180">Every 3 hours</option><option value="0">Off (manual)</option></select></div>
+  <div class="set"><div>Data saver<div class="meta">Use only the hub's own data file, which is small. Skips direct calls to the weather, news and research services.</div></div>
+    <input type="checkbox" id="saverChk" style="width:22px;height:22px"></div>
+  <div class="set"><div>Areas<div class="meta" id="areaList"></div></div><button class="ghost" id="addFromSet">+ Add</button></div>
+  <div class="set"><div>Stored copies<div class="meta" id="storeInfo"></div></div><button class="ghost" id="clearBtn">Clear</button></div>
+  <p class="meta" style="margin-top:12px">Weather: Open-Meteo.com (CC BY 4.0). Research: OpenAlex.org. Headlines: Google News, linking to the original publishers. Headlines and summaries only, never full articles. For personal and school use, not for sale.</p>
+  <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="main" id="setClose">Done</button></div>
+</div></dialog>
+
+<dialog id="addDlg"><div class="dlg">
+  <h2>Add an area</h2>
+  <div class="bar"><input type="search" id="geoQ" placeholder="Town, ward or district name"><button class="main" id="geoGo">Find</button></div>
+  <label class="meta"><input type="checkbox" id="geoZw" checked> Zimbabwe only</label>
+  <div id="geoRes" class="meta" style="margin-top:6px">Needs internet. The app will collect news, research and weather for the place you pick.</div>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="ghost" id="addClose">Close</button></div>
+</div></dialog>
+
+<div id="toast" class="hide"></div>
+
+<script>
+/* ===== SETTINGS: edit these if you like ===== */
+const DEFAULT_AREAS = [
+  { id: 'mutoko', name: 'Mutoko', lat: -17.397, lon: 32.227,
+    news: ['Mutoko', 'Mutoko District', 'Mutoko Rural District Council', 'Mutoko Mashonaland East'],
+    research: ['Mutoko', 'Mutoko Zimbabwe agriculture', 'Mutoko granite'] },
+  { id: 'goromonzi', name: 'Goromonzi', lat: -17.855, lon: 31.376,
+    news: ['Goromonzi', 'Goromonzi District', 'Goromonzi Rural District Council', 'Chikwaka'],
+    research: ['Goromonzi', 'Chikwaka', 'Goromonzi Zimbabwe agriculture'] }
+];
+const CFG = {
+  communityFormUrl: '',      // optional: a Google Form link where people can send local reports
+  liveNewsAfterMin: 120      // if the hub's data file has no fresh headlines for this long, ask the feed service directly
+};
+/* ============================================ */
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '#';
+const norm = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { toast('Phone storage is full. Clear some saved copies in Settings.'); } }
+};
+const MIN = 60000, HOUR = 60 * MIN;
+const ago = d => {
+  const t = typeof d === 'number' ? d : Date.parse(d); if (!t) return '';
+  const m = Math.round((Date.now() - t) / MIN);
+  if (m < 1) return 'just now'; if (m < 60) return m + ' min ago'; if (m < 1440) return Math.round(m / 60) + ' h ago';
+  if (m < 43200) return Math.round(m / 1440) + ' d ago'; return new Date(t).toLocaleDateString();
+};
+const age = t => t ? Date.now() - (typeof t === 'number' ? t : Date.parse(t)) : Infinity;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.remove('hide'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.add('hide'), 3500); }
+async function getJSON(url, ms = 20000, opts = {}) {
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), ms);
+  try { const r = await fetch(url, { ...opts, signal: ctl.signal }); if (!r.ok) throw new Error(r.status); return await r.json(); }
+  finally { clearTimeout(tm); }
+}
+
+/* ---------- state ---------- */
+let settings = Object.assign({ interval: 30, saver: false }, store.get('eh_settings', {}));
+let customAreas = store.get('eh_custom', []);
+let HUB = store.get('eh_hub_areas', DEFAULT_AREAS);
+const allAreas = () => [...HUB, ...customAreas];
+const areaById = id => allAreas().find(a => a.id === id);
+let sel = store.get('eh_sel', HUB.map(a => a.id)).filter(areaById);
+if (!sel.length) sel = [HUB[0].id];
+const selAreas = () => sel.map(areaById).filter(Boolean);
+let seen = new Set(store.get('eh_seen', []));
+let saved = store.get('eh_saved', []);
+let lastRefresh = store.get('eh_last', 0);
+let busy = false, tab = 'today';
+const cacheOf = id => store.get('eh_a_' + id, { news: [], research: [] });
+const keyOf = it => (it.kind || '') + ':' + norm(it.title);
+const ITEMS = new Map();
+function track(list) { list.forEach(it => ITEMS.set(keyOf(it), it)); return list; }
+
+/* ---------- fetching ---------- */
+const WEATHER_Q = 'current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset&timezone=Africa%2FHarare&forecast_days=7';
+const liveWeather = a => getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${a.lat}&longitude=${a.lon}&${WEATHER_Q}`);
+
+async function liveResearch(a, query) {
+  const qs = query ? [query] : a.research;
+  const out = [], ids = new Set();
+  for (const q of qs) {
+    try {
+      const j = await getJSON(`https://api.openalex.org/works?search=${encodeURIComponent(q)}&per-page=25&sort=publication_year:desc&select=id,title,publication_year,doi,primary_location,authorships,cited_by_count,open_access`);
+      (j.results || []).forEach(w => {
+        if (!w.title || ids.has(w.id)) return; ids.add(w.id);
+        out.push({ title: w.title, url: w.doi || w.id, kind: 'Research', query: q, area: a.name,
+          authors: (w.authorships || []).slice(0, 3).map(x => x.author.display_name).join(', '),
+          venue: w.primary_location?.source?.display_name || '', year: w.publication_year, cited: w.cited_by_count || 0, open: !!w.open_access?.is_oa });
+      });
+    } catch {}
+  }
+  return out;
+}
+
+async function liveNews(a) {
+  const jobs = a.news.map(q => {
+    const rss = `https://news.google.com/rss/search?q=${encodeURIComponent('"' + q + '"')}&hl=en-ZW&gl=ZW&ceid=ZW:en`;
+    return getJSON('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(rss))
+      .then(j => (j.items || []).map(i => {
+        const parts = String(i.title || '').split(' - '); const source = parts.length > 1 ? parts.pop() : '';
+        return { title: parts.join(' - '), url: i.link, source, date: i.pubDate ? i.pubDate.replace(' ', 'T') + 'Z' : '', kind: 'News', query: q, area: a.name };
+      })).catch(() => null);
+  });
+  const res = await Promise.all(jobs);
+  return res.every(r => r === null) ? null : res.flat().filter(Boolean);
+}
+
+function mergeNews(...lists) {
+  const seenT = new Set(), out = [];
+  lists.flat().forEach(it => { const k = norm(it.title); if (k && !seenT.has(k) && it.url) { seenT.add(k); out.push(it); } });
+  return out.sort((x, y) => (Date.parse(y.date) || 0) - (Date.parse(x.date) || 0)).slice(0, 200);
+}
+
+async function loadSnapshot(id) {
+  if (!location.protocol.startsWith('http')) return null;
+  try { return await getJSON(`data/${id}.json?t=${Date.now()}`, 15000, { cache: 'no-store' }); } catch { return null; }
+}
+
+async function refreshArea(a, force) {
+  const c = cacheOf(a.id);
+  const interval = (settings.interval || 30) * MIN;
+  const snap = HUB.some(d => d.id === a.id) ? await loadSnapshot(a.id) : null;
+  let got = false;
+  if (snap && snap.updated) {
+    got = true;
+    if (snap.news?.length) c.news = mergeNews(snap.news, c.news || []);
+    if (snap.newsUpdated && (!c.newsT || Date.parse(snap.newsUpdated) > c.newsT)) c.newsT = Date.parse(snap.newsUpdated);
+    if (snap.research?.length && (!c.researchT || Date.parse(snap.researchUpdated) >= c.researchT)) { c.research = snap.research; c.researchT = Date.parse(snap.researchUpdated); }
+    if (snap.weather && (!c.weatherT || Date.parse(snap.weatherUpdated) > c.weatherT)) { c.weather = snap.weather; c.weatherT = Date.parse(snap.weatherUpdated); }
+    c.hubT = Date.parse(snap.updated);
+  }
+  if (!settings.saver && navigator.onLine) {
+    const jobs = [];
+    if (force || age(c.weatherT) >= HOUR)
+      jobs.push(liveWeather(a).then(w => { c.weather = w; c.weatherT = Date.now(); got = true; }).catch(() => {}));
+    if (!c.research?.length || age(c.researchT) > 24 * HOUR)
+      jobs.push(liveResearch(a).then(r => { if (r.length) { c.research = r; c.researchT = Date.now(); got = true; } }));
+    if (age(c.newsT) > CFG.liveNewsAfterMin * MIN && (force || age(c.liveNewsT) >= interval))
+      jobs.push(liveNews(a).then(n => { c.liveNewsT = Date.now(); if (n) { c.news = mergeNews(n, c.news || []); c.newsT = Date.now(); got = true; } }));
+    await Promise.all(jobs);
+  }
+  c.checked = Date.now();
+  store.set('eh_a_' + a.id, c);
+  return got;
+}
+
+async function refreshAll(force) {
+  if (busy) return; busy = true;
+  $('#refreshBtn').classList.add('spin'); setStatus('Updating…');
+  const before = newCounts();
+  let ok = false;
+  for (const a of selAreas()) { try { ok = (await refreshArea(a, force)) || ok; } catch {} }
+  if (ok) { lastRefresh = Date.now(); store.set('eh_last', lastRefresh); }
+  busy = false; $('#refreshBtn').classList.remove('spin');
+  if (!store.get('eh_seeded', false) && allNews().length) {
+    markSeen(allNews()); markSeen(allResearch()); store.set('eh_seeded', true);
+    busy = false; render(); setStatus(); toast('Ready. Anything that arrives from now on will be marked NEW.'); return;
+  }
+  const after = newCounts();
+  const add = (after.news - before.news) + (after.res - before.res);
+  if (add > 0) toast(`${add} new item${add > 1 ? 's' : ''} for ${selAreas().map(a => a.name).join(' and ')}`);
+  else if (force) toast(ok ? 'Up to date' : (navigator.onLine ? 'Could not reach the services. Showing saved copies.' : 'Offline. Showing saved copies.'));
+  render(); setStatus();
+}
+
+/* ---------- auto update ---------- */
+function due() { return settings.interval > 0 && age(lastRefresh) >= settings.interval * MIN; }
+function setStatus(txt) {
+  const on = navigator.onLine; $('#netDot').classList.toggle('off', !on);
+  if (txt) { $('#statusText').textContent = txt; return; }
+  let s = (on ? 'Online' : 'Offline, showing saved copies') + ' · updated ' + (lastRefresh ? ago(lastRefresh) : 'never');
+  if (settings.interval > 0 && on) { const left = Math.max(0, Math.ceil((settings.interval * MIN - age(lastRefresh)) / MIN)); s += left ? ` · next in ${left} min` : ' · next now'; }
+  else if (!settings.interval) s += ' · auto-update off';
+  $('#statusText').textContent = s;
+}
+setInterval(() => { setStatus(); if (navigator.onLine && document.visibilityState === 'visible' && due()) refreshAll(false); }, 30000);
+addEventListener('online', () => { setStatus(); toast('Back online. Updating…'); refreshAll(false); });
+addEventListener('offline', () => setStatus());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { setStatus(); if (navigator.onLine && due()) refreshAll(false); } });
+
+/* ---------- new-item counts ---------- */
+function allNews() { return mergeNews(...selAreas().map(a => (cacheOf(a.id).news || []).map(n => ({ ...n, area: a.name })))); }
+function allResearch() {
+  const ids = new Set(), out = [];
+  selAreas().forEach(a => (cacheOf(a.id).research || []).forEach(r => { const k = norm(r.title); if (!ids.has(k)) { ids.add(k); out.push({ ...r, area: a.name }); } }));
+  return out;
+}
+function newCounts() { return { news: allNews().filter(i => !seen.has(keyOf(i))).length, res: allResearch().filter(i => !seen.has(keyOf(i))).length }; }
+function markSeen(list) { list.forEach(i => seen.add(keyOf(i))); const arr = [...seen]; store.set('eh_seen', arr.slice(-4000)); }
+function badges() {
+  const c = newCounts();
+  [['#bNews', c.news], ['#bRes', c.res]].forEach(([s, n]) => { const b = $(s); b.textContent = n > 99 ? '99+' : n; b.classList.toggle('hide', !n); });
+}
+
+/* ---------- saving and sharing ---------- */
+const isSaved = it => saved.some(x => keyOf(x) === keyOf(it));
+function toggleSave(it) {
+  saved = isSaved(it) ? saved.filter(x => keyOf(x) !== keyOf(it)) : [{ ...it, savedAt: Date.now() }, ...saved];
+  store.set('eh_saved', saved);
+}
+async function share(title, url) {
+  try { if (navigator.share) { await navigator.share({ title, url }); return; } } catch { return; }
+  window.open('https://wa.me/?text=' + encodeURIComponent(title + ' ' + url), '_blank', 'noopener');
+}
+
+function itemCard(it, fresh) {
+  const k = keyOf(it);
+  const meta = it.kind === 'Research'
+    ? [it.authors, it.venue, it.year, it.cited ? it.cited + ' citations' : ''].filter(Boolean).join(' · ')
+    : [it.source, it.date ? ago(it.date) : ''].filter(Boolean).join(' · ');
+  return `<div class="card"><h3>${fresh ? '<span class="new">NEW</span>' : ''}<a href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener">${esc(it.title)}</a></h3>
+  <div class="meta">${sel.length > 1 && it.area ? `<span class="tag">${esc(it.area)}</span>` : ''}${it.open ? '<span class="tag">Free to read</span>' : ''}${esc(meta)}</div>
+  <div style="margin-top:8px"><button class="act" data-save="${esc(k)}">${isSaved(it) ? '★ Saved' : '☆ Save'}</button>
+  <button class="act" data-share="${esc(k)}">↗ Share</button></div></div>`;
+}
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-save]');
+  if (s) { const it = ITEMS.get(s.dataset.save) || saved.find(x => keyOf(x) === s.dataset.save); if (it) { toggleSave(it); s.textContent = isSaved(it) ? '★ Saved' : '☆ Save'; if (tab === 'saved') renderSaved(); } }
+  const sh = e.target.closest('[data-share]');
+  if (sh) { const it = ITEMS.get(sh.dataset.share) || saved.find(x => keyOf(x) === sh.dataset.share); if (it) share(it.title, it.url); }
+  const go = e.target.closest('[data-go]'); if (go) show(go.dataset.go);
+});
+
+/* ---------- weather helpers ---------- */
+const WX = { 0: ['Clear sky', '☀️'], 1: ['Mostly clear', '🌤'], 2: ['Partly cloudy', '⛅'], 3: ['Overcast', '☁️'], 45: ['Fog', '🌫'], 48: ['Fog', '🌫'], 51: ['Light drizzle', '🌦'], 53: ['Drizzle', '🌦'], 55: ['Heavy drizzle', '🌧'], 61: ['Light rain', '🌦'], 63: ['Rain', '🌧'], 65: ['Heavy rain', '🌧'], 80: ['Showers', '🌦'], 81: ['Showers', '🌧'], 82: ['Violent showers', '⛈'], 95: ['Thunderstorm', '⛈'], 96: ['Thunderstorm, hail', '⛈'], 99: ['Thunderstorm, hail', '⛈'] };
+const wx = c => WX[c] || ['Mixed', '🌡'];
+const dayName = (t, opt = { weekday: 'long' }) => new Date(t + 'T12:00').toLocaleDateString(undefined, opt);
+function alertsFor(d) {
+  const dy = d.daily, out = [];
+  dy.time.slice(0, 3).forEach((t, i) => {
+    const when = i ? 'on ' + dayName(t) : 'today';
+    if (dy.precipitation_sum[i] >= 25) out.push(`Heavy rain possible ${when} (${dy.precipitation_sum[i]} mm). Watch rivers and roads.`);
+    if (dy.wind_speed_10m_max[i] >= 40) out.push(`Strong winds possible ${when} (${Math.round(dy.wind_speed_10m_max[i])} km/h).`);
+    if (dy.temperature_2m_max[i] >= 35) out.push(`Very hot ${when} (${Math.round(dy.temperature_2m_max[i])}°C). Drink water and rest in shade.`);
+  });
+  return out;
+}
+function tipFor(d) {
+  const wet = d.daily.precipitation_sum.slice(0, 7).reduce((a, b) => a + (b || 0), 0);
+  return wet < 5 ? 'Mostly dry week ahead: good for harvesting, drying and field work.'
+    : wet > 40 ? 'Wet week ahead: protect stored grain and expect muddy roads.'
+    : 'Some rain this week: plan outdoor work around the wet days.';
+}
+function nowIndex(d) { const h = (d.current?.time || '').slice(0, 13); const i = d.hourly.time.findIndex(t => t.slice(0, 13) >= h); return i < 0 ? 0 : i; }
+
+function rainChart(a, d) {
+  const i0 = nowIndex(d), n = 24, W = 360, H = 110, bw = W / n;
+  let bars = '', labels = '';
+  for (let k = 0; k < n; k++) {
+    const i = i0 + k; if (i >= d.hourly.time.length) break;
+    const p = d.hourly.precipitation_probability[i] ?? 0, h = Math.max(2, p / 100 * (H - 22));
+    bars += `<rect data-a="${esc(a.id)}" data-i="${i}" x="${(k * bw + 1).toFixed(1)}" y="${(H - 14 - h).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${h.toFixed(1)}" rx="2"><title>${esc(d.hourly.time[i].slice(11, 16))}: ${p}%</title></rect>`;
+    if (k % 6 === 0) labels += `<text x="${(k * bw + 1).toFixed(1)}" y="${H - 2}">${k ? esc(d.hourly.time[i].slice(11, 16)) : 'Now'}</text>`;
+  }
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Chance of rain for the next 24 hours">${bars}${labels}</svg><div class="tip" id="tip_${esc(a.id)}">Tap a bar to see that hour.</div>`;
+}
+document.addEventListener('click', e => {
+  const r = e.target.closest('svg.chart rect'); if (!r) return;
+  const a = areaById(r.dataset.a), d = cacheOf(a.id).weather, i = +r.dataset.i;
+  $$('rect', r.parentNode).forEach(x => x.classList.toggle('sel', x === r));
+  $('#tip_' + a.id).textContent = `${d.hourly.time[i].slice(11, 16)} · ${d.hourly.precipitation_probability[i] ?? 0}% chance of rain · ${d.hourly.precipitation[i] ?? 0} mm · ${Math.round(d.hourly.temperature_2m[i])}° · ${wx(d.hourly.weather_code[i])[0]}`;
+});
+document.addEventListener('click', e => {
+  const row = e.target.closest('.day[data-day]'); if (!row) return;
+  const box = row.nextElementSibling; if (box && box.classList.contains('hours')) { box.remove(); return; }
+  const a = areaById(row.dataset.a), d = cacheOf(a.id).weather, day = row.dataset.day;
+  const rows = d.hourly.time.map((t, i) => [t, i]).filter(([t]) => t.startsWith(day) && +t.slice(11, 13) % 3 === 0)
+    .map(([t, i]) => `<div><span>${t.slice(11, 16)}</span><span>${wx(d.hourly.weather_code[i])[1]} ${Math.round(d.hourly.temperature_2m[i])}°</span><span class="meta">${d.hourly.precipitation_probability[i] ?? 0}% · ${d.hourly.precipitation[i] ?? 0} mm</span></div>`).join('');
+  row.insertAdjacentHTML('afterend', `<div class="hours">${rows || '<div class="meta">No hourly detail for this day.</div>'}</div>`);
+});
+
+/* ---------- views ---------- */
+function show(t) {
+  tab = t;
+  $$('main section').forEach(s => s.classList.toggle('hide', s.id !== t));
+  $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  view.fresh = null; render(); scrollTo(0, 0);
+}
+$('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.t); });
+const view = { fresh: null, newsArea: 'All', newsSrc: 'All', newsQ: '', newsOnlyNew: false, newsN: 30, resQ: '', resTopic: 'All', resSort: 'new', resOpen: false, resN: 30, savedQ: '' };
+
+function render() {
+  renderChips(); badges();
+  ({ today: renderToday, weather: renderWeather, news: renderNews, research: renderResearch, saved: renderSaved })[tab]();
+}
+function renderChips() {
+  $('#areaChips').innerHTML = allAreas().map(a => `<button class="achip ${sel.includes(a.id) ? 'on' : ''}" data-area="${esc(a.id)}">${esc(a.name)}</button>`).join('') +
+    '<button class="achip" id="addArea">+ Add area</button>';
+}
+$('#areaChips').addEventListener('click', e => {
+  if (e.target.id === 'addArea') { openAdd(); return; }
+  const b = e.target.closest('[data-area]'); if (!b) return;
+  const id = b.dataset.area;
+  if (sel.includes(id)) { if (sel.length === 1) { toast('Keep at least one area selected.'); return; } sel = sel.filter(x => x !== id); }
+  else sel = [...sel, id];
+  store.set('eh_sel', sel); view.newsArea = 'All'; render();
+  const a = areaById(id); if (sel.includes(id) && !cacheOf(id).checked) refreshAll(true); else if (a && sel.includes(id)) toast(a.name + ' added to your view');
+});
+
+function weatherMissing(a) { return `<div class="card"><h3>${esc(a.name)}</h3><p class="meta">No weather saved yet. Connect to the internet once and it will load.</p></div>`; }
+
+function renderToday() {
+  const el = $('#today'); let h = '';
+  selAreas().forEach(a => {
+    const c = cacheOf(a.id), d = c.weather;
+    if (!d) { h += weatherMissing(a); return; }
+    const cur = d.current, [desc, ico] = wx(cur.weather_code), dy = d.daily;
+    h += alertsFor(d).map(x => `<div class="alert">⚠ <b>${esc(a.name)}:</b> ${esc(x)}</div>`).join('');
+    h += `<div class="card" data-go="weather" style="cursor:pointer"><div class="meta">${esc(a.name)} · weather ${esc(ago(c.weatherT))}</div>
+      <div class="mini"><span class="i">${ico}</span><span class="t">${Math.round(cur.temperature_2m)}°</span>
+      <div><div>${esc(desc)}</div><div class="meta">High ${Math.round(dy.temperature_2m_max[0])}° · low ${Math.round(dy.temperature_2m_min[0])}° · rain ${dy.precipitation_probability_max[0] ?? 0}%</div></div></div></div>`;
+  });
+  const news = track(allNews()).slice(0, 6), res = track(allResearch()).sort((x, y) => (y.year || 0) - (x.year || 0)).slice(0, 3);
+  const nn = newCounts();
+  h += `<div class="card"><h2>Latest headlines ${nn.news ? `<span class="new">${nn.news} new</span>` : ''}</h2>` +
+    (news.length ? news.map(n => `<div class="day" style="cursor:default"><div><a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="meta">${sel.length > 1 ? `<span class="tag">${esc(n.area)}</span>` : ''}${esc(n.source || '')} · ${esc(ago(n.date))}</div></div></div>`).join('') : '<p class="meta">No headlines saved yet.</p>') +
+    `<button class="ghost more" data-go="news">See all news</button></div>`;
+  h += `<div class="card"><h2>Recent research</h2>` +
+    (res.length ? res.map(r => `<div class="day" style="cursor:default"><div><a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">${esc(r.title)}</a><div class="meta">${esc([r.authors, r.year].filter(Boolean).join(' · '))}</div></div></div>`).join('') : '<p class="meta">No research saved yet.</p>') +
+    `<button class="ghost more" data-go="research">Explore research</button></div>`;
+  h += `<div class="card"><h2>Look further</h2>` + selAreas().map(a => `<div class="meta" style="margin:8px 0 4px">${esc(a.name)}</div><div class="row scroll">
+      <a class="chip" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(a.name + ' Zimbabwe')}">Videos</a>
+      <a class="chip" target="_blank" rel="noopener" href="https://www.facebook.com/search/top?q=${encodeURIComponent(a.name)}">Facebook</a>
+      <a class="chip" target="_blank" rel="noopener" href="https://scholar.google.com/scholar?q=${encodeURIComponent(a.name + ' Zimbabwe')}">Google Scholar</a>
+      <a class="chip" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(a.name + ' Zimbabwe')}">Photos</a>
+      <a class="chip" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${a.lat}&mlon=${a.lon}#map=11/${a.lat}/${a.lon}">Map</a></div>`).join('') +
+    (CFG.communityFormUrl ? `<p><a class="chip on" target="_blank" rel="noopener" href="${esc(safeUrl(CFG.communityFormUrl))}">Send a local report</a></p>` : '') +
+    `<p><button class="chip on" id="shareApp">Share this app on WhatsApp</button></p></div>`;
+  el.innerHTML = h;
+  $('#shareApp').onclick = () => share('eKhaya Area Hub: news, weather and research for ' + selAreas().map(a => a.name).join(' and '), location.href.split('#')[0]);
+}
+
+function renderWeather() {
+  const el = $('#weather'); let h = '';
+  selAreas().forEach(a => {
+    const c = cacheOf(a.id), d = c.weather;
+    if (!d) { h += weatherMissing(a); return; }
+    const cur = d.current, dy = d.daily, [desc, ico] = wx(cur.weather_code);
+    h += (age(c.weatherT) > 6 * HOUR ? `<div class="alert note">${esc(a.name)}: this forecast was saved ${esc(ago(c.weatherT))}.</div>` : '') +
+      alertsFor(d).map(x => `<div class="alert">⚠ ${esc(a.name)}: ${esc(x)}</div>`).join('') +
+      `<div class="card"><div class="meta">${esc(a.name)} · now</div>
+       <div class="row" style="justify-content:space-between"><div class="big">${Math.round(cur.temperature_2m)}°</div><div style="font-size:52px">${ico}</div></div>
+       <div>${esc(desc)} · feels like ${Math.round(cur.apparent_temperature)}°</div>
+       <div class="grid"><div><b>${cur.relative_humidity_2m}%</b>Humidity</div><div><b>${Math.round(cur.wind_speed_10m)} km/h</b>Wind</div><div><b>${cur.precipitation} mm</b>Rain now</div></div>
+       <h3 style="margin-top:14px">Chance of rain, next 24 hours</h3>${rainChart(a, d)}</div>
+       <div class="card"><h3>7-day forecast</h3><div class="meta" style="margin-bottom:4px">Tap a day for the hours.</div>${dy.time.map((t, i) => `<div class="day" data-a="${esc(a.id)}" data-day="${esc(t)}"><span style="width:82px">${i ? esc(dayName(t, { weekday: 'short', day: 'numeric' })) : 'Today'}</span><span>${wx(dy.weather_code[i])[1]}</span><span class="meta">${dy.precipitation_probability_max[i] ?? 0}% · ${dy.precipitation_sum[i]} mm</span><span><b>${Math.round(dy.temperature_2m_max[i])}°</b> / ${Math.round(dy.temperature_2m_min[i])}°</span></div>`).join('')}
+       <div class="meta" style="margin-top:8px">Sunrise ${esc((dy.sunrise?.[0] || '').slice(11))} · sunset ${esc((dy.sunset?.[0] || '').slice(11))}</div></div>
+       <div class="card"><h3>Farming tip for ${esc(a.name)}</h3><p>${esc(tipFor(d))}</p></div>`;
+  });
+  el.innerHTML = h + '<div class="stat">Weather data: Open-Meteo.com</div>';
+}
+
+function renderNews() {
+  const el = $('#news'), all = track(allNews());
+  if (view.fresh === null) { view.fresh = new Set(all.filter(i => !seen.has(keyOf(i))).map(keyOf)); setTimeout(() => { markSeen(all); badges(); }, 1500); }
+  const q = view.newsQ.toLowerCase();
+  const srcs = ['All', ...new Set(all.map(i => i.source).filter(Boolean))].slice(0, 15);
+  const list = all.filter(i => (view.newsArea === 'All' || i.area === view.newsArea) && (view.newsSrc === 'All' || i.source === view.newsSrc)
+    && (!q || i.title.toLowerCase().includes(q) || (i.source || '').toLowerCase().includes(q)) && (!view.newsOnlyNew || view.fresh.has(keyOf(i))));
+  const stale = selAreas().map(a => cacheOf(a.id)).every(c => age(c.newsT) > 6 * HOUR);
+  el.innerHTML = (all.length && stale ? `<div class="alert note">These headlines were saved ${esc(ago(Math.max(...selAreas().map(a => cacheOf(a.id).newsT || 0))))}. They will update when you are online.</div>` : '') +
+    `<div class="bar"><input id="nq" type="search" placeholder="Search headlines…" value="${esc(view.newsQ)}"></div>
+     ${sel.length > 1 ? `<div class="row scroll" style="margin-bottom:8px">${['All', ...selAreas().map(a => a.name)].map(n => `<button class="chip ${n === view.newsArea ? 'on' : ''}" data-narea="${esc(n)}">${esc(n === 'All' ? 'All areas' : n)}</button>`).join('')}</div>` : ''}
+     <div class="row scroll" style="margin-bottom:8px">${srcs.map(s => `<button class="chip ${s === view.newsSrc ? 'on' : ''}" data-nsrc="${esc(s)}">${esc(s === 'All' ? 'All sources' : s)}</button>`).join('')}</div>
+     <div class="row" style="margin-bottom:10px"><button class="chip ${view.newsOnlyNew ? 'on' : ''}" id="onlyNew">Only new (${view.fresh.size})</button><span class="meta">${list.length} headline${list.length === 1 ? '' : 's'}</span></div>` +
+    (list.slice(0, view.newsN).map(i => itemCard(i, view.fresh.has(keyOf(i)))).join('') ||
+      `<div class="empty">${all.length ? 'Nothing matches. Try another word or source.' : 'No headlines saved yet.<br>Connect to the internet and tap ⟳.'}</div>`) +
+    (list.length > view.newsN ? '<button class="ghost more" id="newsMore">Show more</button>' : '') +
+    '<div class="stat">Headlines link to the original publishers.</div>';
+  const nq = $('#nq'); nq.oninput = () => { const p = nq.selectionStart; view.newsQ = nq.value; view.newsN = 30; renderNews(); const n = $('#nq'); n.focus(); n.setSelectionRange(p, p); };
+  $('#onlyNew').onclick = () => { view.newsOnlyNew = !view.newsOnlyNew; renderNews(); };
+  if ($('#newsMore')) $('#newsMore').onclick = () => { view.newsN += 30; renderNews(); };
+}
+$('#news').addEventListener('click', e => {
+  const a = e.target.closest('[data-narea]'); if (a) { view.newsArea = a.dataset.narea; view.newsN = 30; renderNews(); }
+  const s = e.target.closest('[data-nsrc]'); if (s) { view.newsSrc = s.dataset.nsrc; view.newsN = 30; renderNews(); }
+});
+
+let searchResults = null;
+function renderResearch() {
+  const el = $('#research'), base = track(searchResults ? searchResults.items : allResearch());
+  if (view.fresh === null && !searchResults) { view.fresh = new Set(base.filter(i => !seen.has(keyOf(i))).map(keyOf)); setTimeout(() => { markSeen(base); badges(); }, 1500); }
+  const fresh = view.fresh || new Set();
+  const topics = ['All', ...new Set(selAreas().flatMap(a => a.research))];
+  const q = view.resQ.toLowerCase();
+  let list = base.filter(r => (searchResults || view.resTopic === 'All' || r.query === view.resTopic) && (!view.resOpen || r.open)
+    && (!q || searchResults || [r.title, r.authors, r.venue].join(' ').toLowerCase().includes(q)));
+  list = list.sort(view.resSort === 'cited' ? (x, y) => (y.cited || 0) - (x.cited || 0) : (x, y) => (y.year || 0) - (x.year || 0));
+  el.innerHTML = `<div class="bar"><input id="rq" type="search" placeholder="Filter, or search any topic…" value="${esc(view.resQ)}"><button class="main" id="rGo">Search</button></div>
+    ${searchResults ? `<div class="alert note">Results for “${esc(searchResults.q)}”. <button class="act" id="rBack" style="margin:0">Back to my areas</button></div>`
+      : `<div class="row scroll" style="margin-bottom:8px">${topics.map(t => `<button class="chip ${t === view.resTopic ? 'on' : ''}" data-topic="${esc(t)}">${esc(t === 'All' ? 'All topics' : t)}</button>`).join('')}</div>`}
+    <div class="row" style="margin-bottom:10px"><select id="rSort"><option value="new"${view.resSort === 'new' ? ' selected' : ''}>Newest first</option><option value="cited"${view.resSort === 'cited' ? ' selected' : ''}>Most cited</option></select>
+    <button class="chip ${view.resOpen ? 'on' : ''}" id="rOpen">Free to read</button><span class="meta">${list.length} item${list.length === 1 ? '' : 's'}</span></div>` +
+    (list.slice(0, view.resN).map(r => itemCard(r, fresh.has(keyOf(r)))).join('') ||
+      `<div class="empty">${base.length ? 'Nothing matches.' : 'No research saved yet.<br>Connect to the internet and tap ⟳.'}</div>`) +
+    (list.length > view.resN ? '<button class="ghost more" id="resMore">Show more</button>' : '') +
+    '<div class="stat">Research index: OpenAlex.org. A paper may mention the place without being mainly about it, so check each one.</div>';
+  const rq = $('#rq');
+  rq.oninput = () => { if (searchResults) return; const p = rq.selectionStart; view.resQ = rq.value; renderResearch(); const n = $('#rq'); n.focus(); n.setSelectionRange(p, p); };
+  rq.onkeydown = e => { if (e.key === 'Enter') $('#rGo').click(); };
+  $('#rGo').onclick = async () => {
+    const term = rq.value.trim(); if (!term) return;
+    if (!navigator.onLine) { toast('Searching needs internet. You can still filter what is saved.'); return; }
+    $('#rGo').textContent = '…';
+    const items = await liveResearch({ name: 'Search', research: [term] }, term);
+    searchResults = { q: term, items }; view.resN = 30; renderResearch();
+    if (!items.length) toast('No results, or the research service could not be reached.');
+  };
+  if ($('#rBack')) $('#rBack').onclick = () => { searchResults = null; view.resQ = ''; renderResearch(); };
+  $('#rSort').onchange = e => { view.resSort = e.target.value; renderResearch(); };
+  $('#rOpen').onclick = () => { view.resOpen = !view.resOpen; renderResearch(); };
+  if ($('#resMore')) $('#resMore').onclick = () => { view.resN += 30; renderResearch(); };
+}
+$('#research').addEventListener('click', e => { const t = e.target.closest('[data-topic]'); if (t) { view.resTopic = t.dataset.topic; view.resN = 30; renderResearch(); } });
+
+function renderSaved() {
+  const el = $('#saved'), q = view.savedQ.toLowerCase();
+  const list = saved.filter(i => !q || i.title.toLowerCase().includes(q));
+  el.innerHTML = saved.length ? `<div class="bar"><input id="sq" type="search" placeholder="Search saved…" value="${esc(view.savedQ)}"></div>
+    <div class="row" style="margin-bottom:10px"><button class="chip" id="sShare">Share my list</button><button class="chip" id="sClear">Remove all</button><span class="meta">${saved.length} saved</span></div>` +
+    (list.map(i => itemCard(i)).join('') || '<div class="empty">Nothing matches.</div>')
+    : '<div class="empty">Nothing saved yet.<br>Tap ☆ Save on any headline or paper to keep it here. Saved items stay on this phone, even offline.</div>';
+  if (!saved.length) return;
+  const sq = $('#sq'); sq.oninput = () => { const p = sq.selectionStart; view.savedQ = sq.value; renderSaved(); const n = $('#sq'); n.focus(); n.setSelectionRange(p, p); };
+  $('#sShare').onclick = () => { const text = saved.map((i, n) => `${n + 1}. ${i.title}\n${i.url}`).join('\n\n'); if (navigator.share) navigator.share({ title: 'My saved reading', text }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(text.slice(0, 3500)), '_blank', 'noopener'); };
+  $('#sClear').onclick = () => { if (confirm('Remove all saved items?')) { saved = []; store.set('eh_saved', saved); renderSaved(); } };
+}
+
+/* ---------- settings ---------- */
+function openSettings() {
+  $('#intSel').value = String(settings.interval); $('#saverChk').checked = !!settings.saver;
+  $('#areaList').innerHTML = allAreas().map(a => esc(a.name) + (a.custom ? ` <button class="act" data-del="${esc(a.id)}" style="margin:0 6px 0 2px">✕</button>` : '')).join(', ');
+  let bytes = 0; try { for (const k of Object.keys(localStorage)) if (k.startsWith('eh_')) bytes += (localStorage.getItem(k) || '').length; } catch {}
+  $('#storeInfo').textContent = `About ${Math.max(1, Math.round(bytes / 1024))} KB on this phone. Clearing keeps your saved items and areas.`;
+  $('#setDlg').showModal();
+}
+$('#setBtn').onclick = openSettings;
+$('#setClose').onclick = () => $('#setDlg').close();
+$('#intSel').onchange = e => { settings.interval = +e.target.value; store.set('eh_settings', settings); setStatus(); };
+$('#saverChk').onchange = e => { settings.saver = e.target.checked; store.set('eh_settings', settings); toast(settings.saver ? 'Data saver on' : 'Data saver off'); };
+$('#addFromSet').onclick = () => { $('#setDlg').close(); openAdd(); };
+$('#areaList').addEventListener('click', e => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  customAreas = customAreas.filter(a => a.id !== b.dataset.del); store.set('eh_custom', customAreas);
+  localStorage.removeItem('eh_a_' + b.dataset.del);
+  sel = sel.filter(x => x !== b.dataset.del); if (!sel.length) sel = [HUB[0].id]; store.set('eh_sel', sel);
+  openSettings(); render();
+});
+$('#clearBtn').onclick = () => {
+  if (!confirm('Clear stored news, research and weather? Saved items and your areas stay.')) return;
+  allAreas().forEach(a => localStorage.removeItem('eh_a_' + a.id)); localStorage.removeItem('eh_seen'); seen = new Set();
+  lastRefresh = 0; store.set('eh_last', 0); $('#setDlg').close(); render(); refreshAll(true);
+};
+$('#refreshBtn').onclick = () => refreshAll(true);
+
+/* ---------- add area ---------- */
+function openAdd() { $('#geoRes').textContent = 'Needs internet. The app will collect news, research and weather for the place you pick.'; $('#addDlg').showModal(); $('#geoQ').focus(); }
+$('#addClose').onclick = () => $('#addDlg').close();
+$('#geoQ').onkeydown = e => { if (e.key === 'Enter') $('#geoGo').click(); };
+let geoList = [];
+$('#geoGo').onclick = async () => {
+  const q = $('#geoQ').value.trim(); if (!q) return;
+  if (!navigator.onLine) { $('#geoRes').textContent = 'You are offline. Adding an area needs internet once.'; return; }
+  $('#geoRes').textContent = 'Searching…';
+  try {
+    const j = await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&language=en${$('#geoZw').checked ? '&countryCode=ZW' : ''}`);
+    geoList = j.results || [];
+    $('#geoRes').innerHTML = geoList.length ? geoList.map((g, i) => `<div class="res" data-g="${i}"><b>${esc(g.name)}</b><div class="meta">${esc([g.admin2, g.admin1, g.country].filter(Boolean).join(', '))}</div></div>`).join('') : 'No place found by that name. Try a nearby town.';
+  } catch { $('#geoRes').textContent = 'Could not reach the place search. Try again later.'; }
+};
+$('#geoRes').addEventListener('click', e => {
+  const r = e.target.closest('[data-g]'); if (!r) return;
+  const g = geoList[+r.dataset.g];
+  const id = 'c_' + norm(g.name).replace(/ /g, '_') + '_' + Math.round(Math.abs(g.latitude * 100));
+  if (!areaById(id)) {
+    const d2 = g.admin2 && g.admin2 !== g.name ? [g.admin2] : [];
+    customAreas.push({ id, name: g.name, lat: +g.latitude.toFixed(3), lon: +g.longitude.toFixed(3), custom: true,
+      news: [g.name, g.name + ' ' + (g.country || 'Zimbabwe'), ...d2], research: [g.name + ' ' + (g.country || 'Zimbabwe')] });
+    store.set('eh_custom', customAreas);
+  }
+  if (!sel.includes(id)) { sel.push(id); store.set('eh_sel', sel); }
+  $('#addDlg').close(); toast(g.name + ' added. Collecting its news, research and weather…'); render(); refreshAll(true);
+});
+
+/* ---------- start ---------- */
+render(); setStatus();
+(async () => {
+  // The hub's own areas.json lists the areas its scheduled job collects. Use it when it can be read.
+  if (location.protocol.startsWith('http')) {
+    try {
+      const j = await getJSON('areas.json?t=' + Date.now(), 10000, { cache: 'no-store' });
+      const list = (j.areas || []).filter(a => a && a.id && a.name && isFinite(a.lat) && isFinite(a.lon)).map(a => ({ ...a, news: a.news || [a.name], research: a.research || [a.name] }));
+      if (list.length && JSON.stringify(list) !== JSON.stringify(HUB)) {
+        const added = list.filter(a => !HUB.some(h => h.id === a.id)).map(a => a.id);
+        HUB = list; store.set('eh_hub_areas', HUB);
+        sel = [...new Set([...sel, ...added])].filter(areaById); if (!sel.length) sel = [HUB[0].id]; store.set('eh_sel', sel);
+        render();
+      }
+    } catch {}
+  }
+  if (navigator.onLine && (due() || !lastRefresh)) refreshAll(false);
+})();
+try {
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').then(async reg => {
+      try { if ('periodicSync' in reg) { const p = await navigator.permissions.query({ name: 'periodic-background-sync' }); if (p.state === 'granted') await reg.periodicSync.register('area-data', { minInterval: 6 * HOUR }); } } catch {}
+    }).catch(() => {});
+  }
+} catch {}
+</script>
+</body>
+</html>
