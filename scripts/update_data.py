@@ -122,7 +122,9 @@ def fetch_health(area):
 OPP_RE = re.compile(r"vacanc|\bjobs?\b|hiring|recruit|tender|invest|grant|fund|scholarship|bursar|opportunit|business|entrepreneur|loan|employ|market|project|venture|expo|trade|mining|mine\b", re.I)
 HEALTH_RE = re.compile(r"cholera|malaria|typhoid|measles|mpox|anthrax|outbreak|health|vaccin|immunis|bilharzia|disease|clinic|hospital|diarrh|covid|polio|rabies|tuberculosis|\bTB\b|\bHIV\b|epidemic|cases", re.I)
 ZIM_RE = re.compile(r"zimbabwe|\bzim\b|harare|bulawayo|mashonaland|matabeleland|manicaland|masvingo|midlands|mutare|gweru|\bMoHCC\b", re.I)
-ZIM_SOURCES = re.compile(r"herald|newsday|chronicle|sunday mail|zbc|pindula|zimlive|newzimbabwe|new zimbabwe|263chat|nehanda|zimeye|bulawayo24|zimbabwe|zim|h-metro|manica post|techzim|heart and soul|kubatana", re.I)
+ZIM_SOURCES = re.compile(r"^(the )?(herald|newsday|chronicle|sunday mail|zbc|pindula|zimlive|newzimbabwe|new zimbabwe|263chat|nehanda radio|nehanda|zimeye|bulawayo24|h-metro|manica post|techzim|kubatana|zimbabwe independent|the standard|news ?day)( news| online| live)?$|zimbabwe", re.I)
+FOREIGN_RE = re.compile(r"kenya|nairobi|\bruto\b|uganda|tanzania|nigeria|ghana|\bcounty\b|wyoming|texas|michigan|india\b|pakistan|brazil|philippines", re.I)
+NOT_OPP_RE = re.compile(r"fraud|court|arrest|scam|jailed|convicted|murder", re.I)
 GENERIC_PLACE = re.compile(r"^(primary|secondary|high)?\s*(school|clinic|hospital|pharmacy)$", re.I)
 
 
@@ -132,13 +134,15 @@ def relevant(it, area, kind):
     for term in area.get("exclude", []):
         if term.lower() in title.lower():
             return False
+    if kind in ("Opportunity", "Health") and FOREIGN_RE.search(title) and not ZIM_RE.search(title):
+        return False
     if kind == "Opportunity":
-        return bool(OPP_RE.search(title))
+        return bool(OPP_RE.search(title)) and not NOT_OPP_RE.search(title)
     if kind == "Health":
         if not HEALTH_RE.search(title):
             return False
         if it.get("query") == "Zimbabwe":
-            return bool(ZIM_RE.search(title) or ZIM_SOURCES.search(it.get("source") or ""))
+            return bool(ZIM_RE.search(title) or ZIM_SOURCES.search((it.get("source") or "").strip()))
     return True
 
 

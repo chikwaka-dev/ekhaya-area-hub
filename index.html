@@ -239,12 +239,14 @@ const liveHealth = a => liveRss(a, [...alertNames(a).map(n => [`"${n}" ${HEALTH_
 const OPP_RE = /vacanc|\bjobs?\b|hiring|recruit|tender|invest|grant|fund|scholarship|bursar|opportunit|business|entrepreneur|loan|employ|market|project|venture|expo|trade|mining|mine\b/i;
 const HEALTH_RE = /cholera|malaria|typhoid|measles|mpox|anthrax|outbreak|health|vaccin|immunis|bilharzia|disease|clinic|hospital|diarrh|covid|polio|rabies|tuberculosis|\bTB\b|\bHIV\b|epidemic|cases/i;
 const ZIM_RE = /zimbabwe|\bzim\b|harare|bulawayo|mashonaland|matabeleland|manicaland|masvingo|midlands|mutare|gweru|\bMoHCC\b/i;
-const ZIM_SOURCES = /herald|newsday|chronicle|sunday mail|zbc|pindula|zimlive|newzimbabwe|new zimbabwe|263chat|nehanda|zimeye|bulawayo24|zimbabwe|zim|h-metro|manica post|techzim|heart and soul|kubatana/i;
+const ZIM_SOURCES = /^(the )?(herald|newsday|chronicle|sunday mail|zbc|pindula|zimlive|newzimbabwe|new zimbabwe|263chat|nehanda radio|nehanda|zimeye|bulawayo24|h-metro|manica post|techzim|kubatana|zimbabwe independent|the standard|news ?day)( news| online| live)?$|zimbabwe/i;
+const FOREIGN_RE = /kenya|nairobi|\bruto\b|uganda|tanzania|nigeria|ghana|\bcounty\b|wyoming|texas|michigan|india\b|pakistan|brazil|philippines/i, NOT_OPP_RE = /fraud|court|arrest|scam|jailed|convicted|murder/i;
 function relevant(it, a, kind) {
   const t = it.title || '';
   if ((a.exclude || []).some(x => t.toLowerCase().includes(x.toLowerCase()))) return false;
-  if (kind === 'Opportunity') return OPP_RE.test(t);
-  if (kind === 'Health') return HEALTH_RE.test(t) && (it.query !== 'Zimbabwe' || ZIM_RE.test(t) || ZIM_SOURCES.test(it.source || ''));
+  if ((kind === 'Opportunity' || kind === 'Health') && FOREIGN_RE.test(t) && !ZIM_RE.test(t)) return false;
+  if (kind === 'Opportunity') return OPP_RE.test(t) && !NOT_OPP_RE.test(t);
+  if (kind === 'Health') return HEALTH_RE.test(t) && (it.query !== 'Zimbabwe' || ZIM_RE.test(t) || ZIM_SOURCES.test((it.source || '').trim()));
   return true;
 }
 async function liveRss(a, queries, kind) {
@@ -615,7 +617,7 @@ function profileHTML(a) {
 function placesHTML(a) {
   const c = cacheOf(a.id), pl = c.places;
   if (!pl) return `<div class="empty">No schools or clinics saved for ${esc(a.name)} yet.<br>${navigator.onLine ? 'They load from OpenStreetMap the next time the hub updates.' : 'Connect to the internet to load them.'}</div>`;
-  const all = [...(pl.health || []).map(x => ({ ...x, g: 'health' })), ...(pl.schools || []).map(x => ({ ...x, g: 'schools' }))];
+  const all = [...(pl.health || []).map(x => ({ ...x, g: 'health' })), ...(pl.schools || []).map(x => ({ ...x, g: 'schools' }))].filter(x => !/^(primary|secondary|high)?\s*(school|clinic|hospital|pharmacy)$/i.test(x.name) && !HIDE_PLACES.test(x.name));
   const types = ['All', ...new Set(all.map(x => x.type))];
   const q = view.placeQ.toLowerCase();
   const list = all.filter(x => (view.placeType === 'All' || x.type === view.placeType) && (!q || x.name.toLowerCase().includes(q)));
