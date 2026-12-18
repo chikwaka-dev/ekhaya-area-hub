@@ -18,7 +18,7 @@ News headlines, research and weather for **Mutoko** and **Goromonzi** (and any t
 After that, the job runs by itself every hour. GitHub sometimes runs it a little late.
 
 ## Using the app
-- **Area chips** at the top: tap to show or hide Mutoko, Goromonzi or both. **+ Add area** finds any town or ward and starts collecting for it on that phone.
+- **Area chips** at the top: tap to show or hide Mutoko, Goromonzi, Murewa and Marondera. **+ Add area** finds any town or ward and starts collecting for it on that phone.
 - **Today:** weather for each area, warnings (heavy rain, strong wind, heat), the latest headlines and research, and quick links to videos, Facebook, Google Scholar, photos and the map.
 - **Weather:** tap a bar in the rain chart to see that hour; tap a day to see it hour by hour.
 - **News:** search, filter by area or newspaper, or show only new headlines.

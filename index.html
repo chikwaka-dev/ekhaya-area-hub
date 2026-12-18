@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>eKhaya Area Hub</title>
-<meta name="description" content="An independent community page with news, opportunities, health alerts, local profiles, research and weather for Mutoko, Goromonzi and any area you add.">
+<meta name="description" content="An independent community page with news, opportunities, health alerts, local profiles, research and weather for Mutoko, Goromonzi, Murewa, Marondera and any area you add.">
 <meta name="theme-color" content="#1f6b3a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
@@ -157,7 +157,13 @@ const DEFAULT_AREAS = [
     research: ['Mutoko', 'Mutoko Zimbabwe agriculture', 'Mutoko granite'] },
   { id: 'goromonzi', name: 'Goromonzi', lat: -17.855, lon: 31.376,
     news: ['Goromonzi', 'Goromonzi District', 'Goromonzi Rural District Council', 'Chikwaka'],
-    research: ['Goromonzi', 'Chikwaka', 'Goromonzi Zimbabwe agriculture'] }
+    research: ['Goromonzi', 'Chikwaka', 'Goromonzi Zimbabwe agriculture'] },
+  { id: 'murewa', name: 'Murewa', lat: -17.65, lon: 31.783,
+    news: ['Murewa', 'Murehwa', 'Murewa Rural District Council', 'Macheke'],
+    research: ['Murewa', 'Murehwa', 'Murewa Zimbabwe agriculture'] },
+  { id: 'marondera', name: 'Marondera', lat: -18.19, lon: 31.547,
+    news: ['Marondera', 'Marondera Rural District Council', 'Marondera Municipality', 'Mahusekwa'],
+    research: ['Marondera', 'Marondera Zimbabwe agriculture', 'Marondera Zimbabwe'] }
 ];
 const CFG = {
   communityFormUrl: '',      // optional: a Google Form link where people can send local reports
@@ -194,8 +200,25 @@ let settings = Object.assign({ interval: 30, saver: false }, store.get('eh_setti
 let customAreas = store.get('eh_custom', []);
 let HUB = store.get('eh_hub_areas', DEFAULT_AREAS);
 const allAreas = () => [...HUB, ...customAreas];
+// When the hub starts covering a place that someone added by hand, use the hub's fuller version and drop the hand-added copy.
+const SAME_PLACE = { murehwa: 'murewa' };
+const placeKey = n => { const k = norm(n).replace(/ (district|town|urban|rural)$/, ''); return SAME_PLACE[k] || k; };
+function mergeCustom() {
+  const hubBy = new Map(HUB.map(h => [placeKey(h.name), h.id]));
+  const dup = customAreas.filter(c => hubBy.has(placeKey(c.name)));
+  if (!dup.length) return false;
+  for (const c of dup) {
+    const hid = hubBy.get(placeKey(c.name));
+    sel = sel.map(id => id === c.id ? hid : id);
+    try { localStorage.removeItem('eh_a_' + c.id); } catch {}
+  }
+  customAreas = customAreas.filter(c => !dup.includes(c)); store.set('eh_custom', customAreas);
+  return true;
+}
 const areaById = id => allAreas().find(a => a.id === id);
-let sel = store.get('eh_sel', HUB.map(a => a.id)).filter(areaById);
+let sel = store.get('eh_sel', HUB.map(a => a.id));
+if (mergeCustom()) store.set('eh_sel', [...new Set(sel)]);
+sel = [...new Set(sel)].filter(areaById);
 if (!sel.length) sel = [HUB[0].id];
 const selAreas = () => sel.map(areaById).filter(Boolean);
 let seen = new Set(store.get('eh_seen', []));
@@ -602,7 +625,7 @@ function profileHTML(a) {
   return `<div class="card"><h2>${esc(a.name)}</h2><p>${esc(p.summary || '')}</p>
       <div class="facts">${(p.facts || []).map(f => `<div><b>${esc(f.value)}</b>${esc(f.label)}${srcLinks(p, f.src)}</div>`).join('')}</div></div>
     <div class="card"><h2>History</h2>${L(p.history)}</div>
-    <div class="card"><h2>Wards</h2><p>${esc(p.wards?.count || '?')} wards.${srcLinks(p, p.wards?.src)} ${esc(p.wards?.note || '')}</p>
+    <div class="card"><h2>Wards</h2><p>${p.wards?.count ? esc(p.wards.count) + ' wards. ' : ''}${esc(p.wards?.note || '')}${srcLinks(p, p.wards?.src)}</p>
       ${p.wards?.names?.length ? `<div class="row" style="margin-top:8px">${p.wards.names.map((n, i) => `<span class="chip" style="cursor:default">${i + 1}. ${esc(n)}</span>`).join('')}</div>` : ''}</div>
     <div class="card"><h2>Traditional leadership</h2>
       <h3 style="margin-top:8px">Chieftainships</h3><p>${(ld.chiefs || []).map(esc).join(' · ') || 'Not listed yet.'}${srcLinks(p, ld.chiefsSrc)}</p><p class="meta">${esc(ld.chiefsNote || '')}</p>
@@ -765,7 +788,8 @@ $('#geoGo').onclick = async () => {
 $('#geoRes').addEventListener('click', e => {
   const r = e.target.closest('[data-g]'); if (!r) return;
   const g = geoList[+r.dataset.g];
-  const id = 'c_' + norm(g.name).replace(/ /g, '_') + '_' + Math.round(Math.abs(g.latitude * 100));
+  const hubSame = HUB.find(h => placeKey(h.name) === placeKey(g.name));
+  const id = hubSame ? hubSame.id : 'c_' + norm(g.name).replace(/ /g, '_') + '_' + Math.round(Math.abs(g.latitude * 100));
   if (!areaById(id)) {
     const d2 = g.admin2 && g.admin2 !== g.name ? [g.admin2] : [];
     customAreas.push({ id, name: g.name, lat: +g.latitude.toFixed(3), lon: +g.longitude.toFixed(3), custom: true,
@@ -786,7 +810,7 @@ render(); setStatus();
       const list = (j.areas || []).filter(a => a && a.id && a.name && isFinite(a.lat) && isFinite(a.lon)).map(a => ({ ...a, news: a.news || [a.name], research: a.research || [a.name] }));
       if (list.length && JSON.stringify(list) !== JSON.stringify(HUB)) {
         const added = list.filter(a => !HUB.some(h => h.id === a.id)).map(a => a.id);
-        HUB = list; store.set('eh_hub_areas', HUB);
+        HUB = list; store.set('eh_hub_areas', HUB); mergeCustom();
         sel = [...new Set([...sel, ...added])].filter(areaById); if (!sel.length) sel = [HUB[0].id]; store.set('eh_sel', sel);
         render();
       }

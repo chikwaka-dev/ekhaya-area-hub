@@ -725,6 +725,497 @@
     "official": []
    },
    "exclude": []
+  },
+  {
+   "id": "murewa",
+   "name": "Murewa",
+   "lat": -17.65,
+   "lon": 31.783,
+   "news": [
+    "Murewa",
+    "Murehwa",
+    "Murewa Rural District Council",
+    "Macheke"
+   ],
+   "research": [
+    "Murewa",
+    "Murehwa",
+    "Murewa Zimbabwe agriculture"
+   ],
+   "alertNames": [
+    "Murewa",
+    "Murehwa",
+    "Macheke"
+   ],
+   "osmArea": "Murehwa",
+   "radiusKm": 30,
+   "exclude": [],
+   "profile": {
+    "summary": "Murewa (also spelled Murehwa) is in Mashonaland East, about 75 km north-east of Harare on the road to Tete in Mozambique. The district runs from Mt Hanwa near Macheke in the south to Uzumba in the north, with the Nyadire River to the north-east. It borders Uzumba-Maramba-Pfungwe, Mutoko, Marondera, Goromonzi and Chaminuka.",
+    "facts": [
+     {
+      "label": "Population",
+      "value": "205,440 (2022 census)",
+      "src": [
+       0,
+       1
+      ]
+     },
+     {
+      "label": "Earlier censuses",
+      "value": "162,167 (2002), 199,607 (2012)",
+      "src": 1
+     },
+     {
+      "label": "Murewa township",
+      "value": "16,666 people (2012)",
+      "src": 2
+     },
+     {
+      "label": "Land area",
+      "value": "3,556 km²",
+      "src": 0
+     },
+     {
+      "label": "Height of the township",
+      "value": "About 1,370 m",
+      "src": 2
+     },
+     {
+      "label": "Constituencies",
+      "value": "Murewa North, South and West",
+      "src": 3
+     },
+     {
+      "label": "Poverty (ZIMSTAT 2015)",
+      "value": "71.6% of people",
+      "src": 3
+     }
+    ],
+    "history": [
+     {
+      "t": "Three hilltop forts of the Murewa (Moyo) people date from the later Mutapa period, after 1500.",
+      "src": 2
+     },
+     {
+      "t": "Rock paintings near Murewa township are at least 1,000 years old, and the Murewa Caves are a known site.",
+      "src": 2
+     },
+     {
+      "t": "The Mangwende chieftainship of the Nhowe people is the main traditional authority. Its own clan account dates it to 1606, but Wikipedia notes that this history rests on clan papers that are not public and is disputed.",
+      "src": 6
+     },
+     {
+      "t": "Mangwende's people fought in the 1896 rising. The chief's son Muchemwa and his war council kept fighting until 1903, according to the clan account.",
+      "src": 6
+     },
+     {
+      "t": "In 1960 the Rhodesian government deposed Chief Munhuwepayi Mangwende for opposing its rule. He was later detained and kept away from Murewa.",
+      "src": 6
+     },
+     {
+      "t": "The colonial government did away with three of Murewa's four chieftainships, leaving the whole district under Mangwende.",
+      "src": 5
+     },
+     {
+      "t": "European settlers took the southern quarter of the district for commercial farms.",
+      "src": 2
+     },
+     {
+      "t": "Mbende Jerusarema, a dance of Murewa and Uzumba-Maramba-Pfungwe, was proclaimed by UNESCO in 2005 and placed on its list of the world's intangible heritage in 2008. Missionaries gave it the name Jerusarema.",
+      "src": 7
+     },
+     {
+      "t": "The Murewa Culture Centre opened in 1984 and trains people in arts, crafts and culture.",
+      "src": 3
+     }
+    ],
+    "wards": {
+     "note": "No published list of Murewa's ward names was found. Pindula's poverty figures run up to ward 29, which takes in Macheke, and the council has 39 councillors including seats added for women.",
+     "src": [
+      3,
+      4
+     ]
+    },
+    "leaders": {
+     "chiefs": [
+      "Mangwende (the whole district)"
+     ],
+     "chiefsNote": "NewsDay reported in August 2025 that the government planned to install three more chiefs, because one chief covers the whole district. Check current office holders with the District Development Coordinator's office.",
+     "chiefsSrc": [
+      5,
+      6
+     ],
+     "headmen": "No public source found so far counts or names Murewa's headmen.",
+     "villageHeads": "NewsDay (August 2025) reports 336 villages under the one chief. No public source found so far names the village heads."
+    },
+    "institutions": [
+     {
+      "name": "St Paul's Mission",
+      "what": "Mission hospital and primary and secondary schools",
+      "src": 3
+     },
+     {
+      "name": "Murewa Culture Centre",
+      "what": "Arts, crafts and Mbende Jerusarema training, opened in 1984",
+      "src": 3
+     },
+     {
+      "name": "Macheke",
+      "what": "Farming area and business centre in ward 29",
+      "src": 3
+     },
+     {
+      "name": "Domborembudzi mountain",
+      "what": "Scenic site shared with Mutoko",
+      "src": 9
+     },
+     {
+      "name": "Zhombwe Mountain and Mt Hanwa",
+      "what": "Landmark hills",
+      "src": 3
+     }
+    ],
+    "economy": [
+     {
+      "t": "Farming is the main work: maize, groundnuts and sweet potatoes in the fields, and tomatoes, onions, butternut and cabbages for market.",
+      "src": [
+       8,
+       4
+      ]
+     },
+     {
+      "t": "Farmers keep cattle, goats, pigs and poultry.",
+      "src": 8
+     },
+     {
+      "t": "Murewa is known for mangoes.",
+      "src": 3
+     },
+     {
+      "t": "Being near Harare helps farmers reach markets, but poor handling after harvest cuts their profits.",
+      "src": 8
+     },
+     {
+      "t": "The months of greatest food shortage are October to January.",
+      "src": 8
+     },
+     {
+      "t": "Poverty in 2015 was highest in ward 19 (77.2%) and lowest in ward 29 (48.0%).",
+      "src": 3
+     },
+     {
+      "t": "A fibre-optic cable from Beira passes through the district.",
+      "src": 9
+     }
+    ],
+    "healthNotes": [
+     {
+      "t": "Soil erosion, gullies, cutting of trees, droughts and floods are the main hazards named in a 2023 study.",
+      "src": 8
+     }
+    ],
+    "sources": [
+     {
+      "label": "Wikipedia: Murehwa District",
+      "url": "https://en.wikipedia.org/wiki/Murehwa_District"
+     },
+     {
+      "label": "City Population: Murehwa census figures",
+      "url": "https://www.citypopulation.de/en/zimbabwe/admin/mashonaland_east/306__murehwa"
+     },
+     {
+      "label": "Wikipedia: Murewa",
+      "url": "https://en.wikipedia.org/wiki/Murewa"
+     },
+     {
+      "label": "Pindula: Murewa",
+      "url": "https://pindula.co.zw/Murewa"
+     },
+     {
+      "label": "Gender Links: Murewa RDC profile",
+      "url": "https://www.genderlinks.org.za/centres-of-excellence/murewa-rural-district-council."
+     },
+     {
+      "label": "NewsDay, 30 August 2025: Murewa district to get three more chiefs",
+      "url": "https://newsday.co.zw/local-news/article/200045561/one-chief-336-villages-murewa-district-to-get-three-more-chiefs"
+     },
+     {
+      "label": "Wikipedia: Mangwende (clan history, partly disputed)",
+      "url": "https://en.wikipedia.org/wiki/Mangwende"
+     },
+     {
+      "label": "UNESCO: Mbende Jerusarema dance",
+      "url": "https://ich.unesco.org/en/RL/mbende-jerusarema-dance-00169"
+     },
+     {
+      "label": "CGIAR (2023): Agroecological living landscapes, a context assessment in Murewa",
+      "url": "https://cgspace.cgiar.org/items/4454793f-a79a-46a4-8e6a-cfda66cb9050"
+     },
+     {
+      "label": "Government of Zimbabwe: Mashonaland East province page",
+      "url": "https://www.zim.gov.zw/index.php/my-government/provinces/mashonaland-east"
+     }
+    ],
+    "official": []
+   }
+  },
+  {
+   "id": "marondera",
+   "name": "Marondera",
+   "lat": -18.19,
+   "lon": 31.547,
+   "news": [
+    "Marondera",
+    "Marondera Rural District Council",
+    "Marondera Municipality",
+    "Mahusekwa"
+   ],
+   "research": [
+    "Marondera",
+    "Marondera Zimbabwe agriculture",
+    "Marondera Zimbabwe"
+   ],
+   "alertNames": [
+    "Marondera",
+    "Mahusekwa",
+    "Svosve"
+   ],
+   "osmArea": "Marondera",
+   "radiusKm": 30,
+   "exclude": [],
+   "profile": {
+    "summary": "Marondera is the capital of Mashonaland East, about 72 km east of Harare on the Harare–Mutare road and the railway to Beira. The district has two councils: Marondera Municipality for the town and Marondera Rural District Council for the farms and communal lands around it. The rural district borders Seke to the west, Hwedza to the south, Makoni to the east and Murewa to the north.",
+    "facts": [
+     {
+      "label": "Town population",
+      "value": "66,204 (2022 census)",
+      "src": [
+       3,
+       0
+      ]
+     },
+     {
+      "label": "Rural district population",
+      "value": "136,173 (2022 census)",
+      "src": [
+       2,
+       4
+      ]
+     },
+     {
+      "label": "Town in earlier censuses",
+      "value": "51,847 (2002), 61,998 (2012)",
+      "src": 3
+     },
+     {
+      "label": "Rural households",
+      "value": "37,361",
+      "src": 4
+     },
+     {
+      "label": "Town households",
+      "value": "18,592",
+      "src": 5
+     },
+     {
+      "label": "Rural land area",
+      "value": "About 3,414 km²",
+      "src": 2
+     },
+     {
+      "label": "Height of the town",
+      "value": "About 1,690 m",
+      "src": 0
+     },
+     {
+      "label": "Rainfall",
+      "value": "About 850 mm a year",
+      "src": 0
+     },
+     {
+      "label": "Clinics (rural council)",
+      "value": "19",
+      "src": 4
+     }
+    ],
+    "history": [
+     {
+      "t": "The name comes from Marondera, a Rozvi leader in the area who lived at Nyameni Hill. Settlers wrote it as Marandellas.",
+      "src": [
+       1,
+       0
+      ]
+     },
+     {
+      "t": "The settlement began in 1890 as a stopping place on the road from Harare to Mutare.",
+      "src": 1
+     },
+     {
+      "t": "The first settlement was destroyed in the 1896 rising.",
+      "src": 0
+     },
+     {
+      "t": "In 1898 the railway from Beira was built about 9 km north to avoid many bridges, and the town moved to the line by 1900.",
+      "src": 1
+     },
+     {
+      "t": "Village board 1913, town board 1943, town council 1968, municipality 1974, and provincial capital of Mashonaland East from 1984.",
+      "src": 1
+     },
+     {
+      "t": "In the Second World War over 600 Polish refugees, mostly women and children, lived in a camp at Marandellas until 1946.",
+      "src": 0
+     },
+     {
+      "t": "T. K. Muronda became the town's first Black mayor in 1980.",
+      "src": 0
+     },
+     {
+      "t": "NewsDay describes the occupation of a farm by Svosve villagers in 2000 as the start of the fast-track land reform programme.",
+      "src": 8
+     }
+    ],
+    "wards": {
+     "count": 23,
+     "note": "The rural council has 23 wards, mostly farmland with some communal and peri-urban areas. Ward names are not published there. The town council has 12 councillors. Constituencies: Marondera Central (the town), Marondera West (Chihota communal land, with Mahusekwa, Chiwanzamarara and Manyaira business centres) and Marondera East (Svosve communal land and nearby estates), plus a small part of Wedza North.",
+     "src": [
+      6,
+      5,
+      7
+     ]
+    },
+    "leaders": {
+     "chiefs": [
+      "Svosve",
+      "Chihota",
+      "Nenguwo"
+     ],
+     "chiefsNote": "These chieftainships are named in news reports about the district. Chief Svosve was installed in 2015 after about ten years of dispute. A new Chief Chihota was installed after the seat had been empty since 2013. This list may not be complete. Check with the District Development Coordinator's office.",
+     "chiefsSrc": [
+      8,
+      9,
+      10
+     ],
+     "headmen": "No public source found so far counts or names Marondera's headmen.",
+     "villageHeads": "No public source found so far counts or names Marondera's village heads."
+    },
+    "institutions": [
+     {
+      "name": "Marondera Provincial Hospital",
+      "what": "Main hospital for the town and the province around it",
+      "src": 11
+     },
+     {
+      "name": "Marondera University of Agricultural Sciences and Technology",
+      "what": "University",
+      "src": [
+       11,
+       12
+      ]
+     },
+     {
+      "name": "Kushinga Phikelela Polytechnic",
+      "what": "Polytechnic college east of the town on the Harare–Mutare road",
+      "src": 0
+     },
+     {
+      "name": "Schools",
+      "what": "Marondera High, Peterhouse Boys' and Girls', Rakodzi High, Watershed College, Nyameni High, Cherutombo High, Chitepo Secondary, Bernard Mizeki College, Waddilove High and Nagle House",
+      "src": 0
+     },
+     {
+      "name": "Tsindi ruins",
+      "what": "Stone-walled heritage site",
+      "src": 12
+     }
+    ],
+    "economy": [
+     {
+      "t": "The economy rests on farming and mining, and the town is the centre for a large farming community with some industries built around it.",
+      "src": [
+       4,
+       5
+      ]
+     },
+     {
+      "t": "Many town residents look for seasonal work on the commercial farms around it.",
+      "src": 11
+     },
+     {
+      "t": "Several companies closed after 2002, and many workers became vendors.",
+      "src": 11
+     },
+     {
+      "t": "The rural council sees tourism potential in its climate, woodland, rivers, archaeological sites and cultural and religious sites.",
+      "src": 4
+     },
+     {
+      "t": "The Government lists rehabilitation of the Cold Storage Company in Marondera as an investment project.",
+      "src": 12
+     },
+     {
+      "t": "The main rivers are the Save, the Mtoromanzi and the Nyakambiri.",
+      "src": 7
+     }
+    ],
+    "healthNotes": [],
+    "sources": [
+     {
+      "label": "Wikipedia: Marondera",
+      "url": "https://en.wikipedia.org/wiki/Marondera"
+     },
+     {
+      "label": "Open Council: The origins of Marondera",
+      "url": "https://opencouncil.co.zw/?p=2407"
+     },
+     {
+      "label": "City Population: Marondera Rural census figures",
+      "url": "https://citypopulation.de/en/zimbabwe/admin/mashonaland_east/304__marondera_rural"
+     },
+     {
+      "label": "City Population: Marondera Urban census figures",
+      "url": "https://citypopulation.de/en/zimbabwe/admin/mashonaland_east/321__marondera_urban"
+     },
+     {
+      "label": "Gender Links: Marondera RDC profile",
+      "url": "https://www.genderlinks.org.za/centres-of-excellence/marondera-rural-district-council"
+     },
+     {
+      "label": "Gender Links: Marondera Municipality profile",
+      "url": "https://www.genderlinks.org.za/centres-of-excellence/marondera-municipality"
+     },
+     {
+      "label": "Open Council: Marondera RDC wards",
+      "url": "https://opencouncil.co.zw/?p=2489"
+     },
+     {
+      "label": "Wikipedia: Marondera District",
+      "url": "https://en.wikipedia.org/wiki/Marondera_District"
+     },
+     {
+      "label": "NewsDay, 23 February 2015: Chief Svosve finally installed",
+      "url": "https://www.newsday.co.zw/2015/02/23/chief-svosve-finally-installed/"
+     },
+     {
+      "label": "ZBC News: Chief Chihota installed",
+      "url": "https://www.zbcnews.co.zw/?p=40761"
+     },
+     {
+      "label": "The Herald, 4 June 2018: Chief Nenguwo of Marondera district",
+      "url": "https://www.heraldonline.co.zw/chief-nenguwo-dies-at-74-6/"
+     },
+     {
+      "label": "Pindula: Marondera",
+      "url": "https://pindula.co.zw/Marondera"
+     },
+     {
+      "label": "Government of Zimbabwe: Mashonaland East province page",
+      "url": "https://www.zim.gov.zw/index.php/my-government/provinces/mashonaland-east"
+     }
+    ],
+    "official": []
+   }
   }
  ]
 }
