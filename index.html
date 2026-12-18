@@ -203,7 +203,7 @@ async function liveResearch(a, query) {
   const out = [], ids = new Set();
   for (const q of qs) {
     try {
-      const j = await getJSON(`https://api.openalex.org/works?search=${encodeURIComponent(q)}&per-page=25&sort=publication_year:desc&select=id,title,publication_year,doi,primary_location,authorships,cited_by_count,open_access`);
+      const j = await getJSON(`https://api.openalex.org/works?filter=${encodeURIComponent('title_and_abstract.search:' + q.replace(/[,|:]/g, ' '))}&per-page=25&sort=publication_year:desc&select=id,title,publication_year,doi,primary_location,authorships,cited_by_count,open_access`);
       (j.results || []).forEach(w => {
         if (!w.title || ids.has(w.id)) return; ids.add(w.id);
         out.push({ title: w.title, url: w.doi || w.id, kind: 'Research', query: q, area: a.name,

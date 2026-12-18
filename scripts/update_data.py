@@ -107,7 +107,7 @@ def fetch_research(area):
     found, errors, seen = [], [], set()
     for q in area.get("research", []):
         url = "https://api.openalex.org/works?" + urllib.parse.urlencode({
-            "search": q, "per-page": 25, "sort": "publication_year:desc",
+            "filter": "title_and_abstract.search:" + q, "per-page": 25, "sort": "publication_year:desc",
             "select": "id,title,publication_year,doi,primary_location,authorships,cited_by_count,open_access"})
         try:
             data = json.loads(get(url))
