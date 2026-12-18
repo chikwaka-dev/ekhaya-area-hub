@@ -1,25 +1,25 @@
 {
- "updated": "2026-12-18T11:11:04Z",
+ "updated": "2026-12-18T11:15:33Z",
  "areas": [
   {
    "id": "mutoko",
    "name": "Mutoko",
-   "updated": "2026-12-18T11:10:02Z",
+   "updated": "2026-12-18T11:13:44Z",
    "news": 10,
    "research": 48,
-   "opps": 7,
-   "health": 55,
+   "opps": 2,
+   "health": 16,
    "errors": 0
   },
   {
    "id": "goromonzi",
    "name": "Goromonzi",
-   "updated": "2026-12-18T11:11:04Z",
+   "updated": "2026-12-18T11:15:33Z",
    "news": 3,
    "research": 57,
-   "opps": 22,
-   "health": 60,
-   "errors": 1
+   "opps": 9,
+   "health": 18,
+   "errors": 0
   }
  ]
 }
