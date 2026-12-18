@@ -27,14 +27,14 @@ from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
-UA = "Mozilla/5.0 (compatible; eKhayaAreaHub/2.0; +https://github.com)"
+UA = "eKhayaAreaHub/2.1 (+https://github.com/chikwaka-dev/ekhaya-area-hub)"
 PAUSE = 3          # seconds between calls, to stay polite to each service
 KEEP_DAYS = 60     # drop headlines older than this
 MAX_NEWS = 150
 MAX_RESEARCH = 60
 ALERT_DAYS = 45    # keep opportunity and health headlines this long
 PLACES_EVERY_DAYS = 7
-OVERPASS = "https://overpass-api.de/api/interpreter"
+OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
 # Places the owner asked not to name in the hub. Matched against place names, case-insensitive.
 HIDE_PLACES = re.compile(r"chindenga", re.I)
 OPP_WORDS = '(vacancy OR vacancies OR jobs OR hiring OR tender OR tenders OR investment OR investor OR grant OR funding OR scholarship OR "business opportunity")'
@@ -189,9 +189,18 @@ PLACE_FILTER = ('nwr["amenity"~"^(school|college|university|kindergarten|clinic|
 
 def overpass(query):
     body = urllib.parse.urlencode({"data": query}).encode()
-    req = urllib.request.Request(OVERPASS, data=body, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return json.loads(r.read())
+    headers = {"User-Agent": UA, "Accept": "application/json, */*;q=0.5",
+               "Content-Type": "application/x-www-form-urlencoded"}
+    last = None
+    for url in OVERPASS:   # the main server first, then public mirrors
+        try:
+            req = urllib.request.Request(url, data=body, headers=headers)
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return json.loads(r.read())
+        except Exception as e:
+            last = e
+            time.sleep(PAUSE)
+    raise last
 
 
 def classify(tags):

@@ -21,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # always start from the newest data, even on a queued run
 
       - name: Collect news, research and weather
         run: python3 scripts/update_data.py
@@ -34,6 +36,7 @@ jobs:
             echo "No changes"
           else
             git commit -m "Update area data"
+            git pull --rebase -X theirs origin main || true
             git push
           fi
 
