@@ -197,7 +197,7 @@ def fetch_research(area):
 # ---------------- weather ----------------
 WEATHER_FIELDS = (
     "current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m"
-    "&hourly=temperature_2m,precipitation_probability,precipitation,weather_code"
+    "&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m"
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,"
     "wind_speed_10m_max,sunrise,sunset&timezone=Africa%2FHarare&forecast_days=7")
 
@@ -208,6 +208,38 @@ def fetch_weather(area):
         return json.loads(get(url)), []
     except Exception as e:
         return None, ["weather: %s" % e]
+
+
+# ---------------- markets ----------------
+RATE_URL = "https://open.er-api.com/v6/latest/USD"   # free, no key; asks for a link back to exchangerate-api.com
+MARKET_TOPICS = [
+    ("maize", ['GMB maize price when:180d', 'Zimbabwe maize producer price when:180d', 'Zimbabwe grain prices when:90d'],
+     re.compile(r"maize|grain|\bGMB\b|wheat|soya|sorghum|mealie", re.I)),
+    ("tobacco", ['Zimbabwe tobacco prices when:180d', 'TIMB tobacco when:180d'],
+     re.compile(r"tobacco|TIMB|auction floor", re.I)),
+    ("cattle", ['Zimbabwe cattle prices when:180d', 'Zimbabwe beef prices when:180d', 'Zimbabwe livestock auction when:180d'],
+     re.compile(r"cattle|beef|livestock|herd|abattoir|goat", re.I)),
+    ("zig", ['ZiG exchange rate when:30d', 'Zimbabwe Gold currency rate when:30d', 'RBZ interbank rate when:30d'],
+     re.compile(r"\bZiG\b|\bZWG\b|exchange rate|interbank|Zimbabwe Gold|currency", re.I)),
+]
+
+
+def fetch_markets(old):
+    out = {"updated": now_iso(), "news": {}, "rate": old.get("rate"), "errors": []}
+    try:
+        j = json.loads(get(RATE_URL))
+        zwg = (j.get("rates") or {}).get("ZWG")
+        if j.get("result") == "success" and zwg:
+            out["rate"] = {"usd_zwg": zwg, "asOf": j.get("time_last_update_utc", ""), "checked": now_iso(),
+                           "provider": "ExchangeRate-API", "url": "https://www.exchangerate-api.com"}
+    except Exception as e:
+        out["errors"].append("rate: %s" % e)
+    for key, queries, want in MARKET_TOPICS:
+        found, errs = fetch_rss_queries([(q, key) for q in queries], "Zimbabwe", "markets", "Market")
+        out["errors"] += errs
+        found = [i for i in found if want.search(i.get("title", "")) and not (FOREIGN_RE.search(i["title"]) and not ZIM_RE.search(i["title"]))]
+        out["news"][key] = merge_news((old.get("news") or {}).get(key, []), found, 180)[:15]
+    return out
 
 
 # ---------------- places (OpenStreetMap) ----------------
@@ -360,6 +392,21 @@ def main():
             len(out["errors"])))
         for e in out["errors"]:
             print("   ", e)
+    mpath = os.path.join(DATA, "markets.json")
+    mold = {}
+    if os.path.exists(mpath):
+        try:
+            with open(mpath, encoding="utf-8") as f:
+                mold = json.load(f)
+        except Exception:
+            mold = {}
+    markets = fetch_markets(mold)
+    with open(mpath, "w", encoding="utf-8") as f:
+        json.dump(markets, f, ensure_ascii=False, separators=(",", ":"))
+    print("Markets: ZiG rate %s, %s headlines, %d problems" % (
+        (markets.get("rate") or {}).get("usd_zwg"), {k: len(v) for k, v in markets["news"].items()}, len(markets["errors"])))
+    for e in markets["errors"]:
+        print("   ", e)
     with open(os.path.join(DATA, "index.json"), "w", encoding="utf-8") as f:
         json.dump({"updated": now_iso(), "areas": index}, f, ensure_ascii=False, indent=1)
     return 0

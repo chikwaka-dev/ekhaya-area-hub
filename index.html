@@ -46,9 +46,14 @@ select{width:auto;padding:7px 10px;font-size:14px}
 .bar input{flex:1}
 button.main{background:var(--green);color:#fff;border:none;border-radius:12px;padding:10px 14px;font-size:15px;cursor:pointer}
 button.ghost{background:none;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:9px 14px;font-size:14px;cursor:pointer}
-button.act{background:none;border:none;color:var(--mute);font-size:13px;padding:4px 0;margin-right:14px;cursor:pointer}
+button.act,a.act{background:none;border:none;color:var(--mute);font-size:13px;padding:4px 0;margin-right:14px;cursor:pointer;text-decoration:none}
+a.act.wa{color:#128C7E;font-weight:600}
+.tel{display:inline-block;margin:4px 8px 0 0;padding:6px 12px;border-radius:99px;background:var(--green);color:#fff;text-decoration:none;font-weight:600}
+.slot{display:inline-block;margin:3px 6px 0 0;padding:3px 9px;border-radius:99px;border:1px solid var(--line);font-size:13px}
+.price{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.price b{white-space:nowrap}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav button{flex:1;background:none;border:none;padding:8px 2px 8px;font-size:11.5px;color:var(--mute);cursor:pointer;position:relative}
+nav button{flex:1;min-width:0;background:none;border:none;padding:8px 1px 8px;font-size:11px;line-height:1.15;color:var(--mute);cursor:pointer;position:relative}
 nav button b{display:block;font-size:20px;font-weight:400}
 nav button.on{color:var(--green);font-weight:600}
 nav i{position:absolute;top:4px;left:50%;margin-left:6px;background:var(--warn);color:#fff;font-style:normal;font-size:10.5px;font-weight:700;border-radius:99px;padding:1px 6px;min-width:18px}
@@ -115,6 +120,7 @@ sup a{text-decoration:none;font-size:11px}
   <section id="news" class="hide"></section>
   <section id="area" class="hide"></section>
   <section id="research" class="hide"></section>
+  <section id="markets" class="hide"></section>
   <section id="saved" class="hide"></section>
 </main>
 
@@ -123,6 +129,7 @@ sup a{text-decoration:none;font-size:11px}
   <button data-t="weather"><b>☀</b>Weather</button>
   <button data-t="news"><b>📰</b>News<i id="bNews" class="hide"></i></button>
   <button data-t="area"><b>🏛</b>Area<i id="bArea" class="hide"></i></button>
+  <button data-t="markets"><b>📈</b>Markets</button>
   <button data-t="research"><b>📚</b>Research<i id="bRes" class="hide"></i></button>
   <button data-t="saved"><b>★</b>Saved</button>
 </nav>
@@ -133,9 +140,11 @@ sup a{text-decoration:none;font-size:11px}
     <select id="intSel"><option value="15">Every 15 min</option><option value="30">Every 30 min</option><option value="60">Every hour</option><option value="180">Every 3 hours</option><option value="0">Off (manual)</option></select></div>
   <div class="set"><div>Data saver<div class="meta">Use only the hub's own data file, which is small. Skips direct calls to the weather, news and research services.</div></div>
     <input type="checkbox" id="saverChk" style="width:22px;height:22px"></div>
+  <div class="set"><div>Language<div class="meta">Buttons and headings. News and area profiles stay in English.</div></div>
+    <select id="langSel"><option value="en">English</option><option value="sn">ChiShona</option></select></div>
   <div class="set"><div>Areas<div class="meta" id="areaList"></div></div><button class="ghost" id="addFromSet">+ Add</button></div>
   <div class="set"><div>Stored copies<div class="meta" id="storeInfo"></div></div><button class="ghost" id="clearBtn">Clear</button></div>
-  <p class="meta" style="margin-top:12px">eKhaya Area Hub is an independent community page. It is not run by, and does not speak for, any council, ministry or traditional authority. Weather: Open-Meteo.com (CC BY 4.0). Research: OpenAlex.org. Headlines, opportunities and health alerts: Google News, linking to the original publishers. Schools, clinics and hospitals: © OpenStreetMap contributors (ODbL). Area profiles: the public sources listed under each fact. For personal and school use, not for sale.</p>
+  <p class="meta" style="margin-top:12px">eKhaya Area Hub is an independent community page. It is not run by, and does not speak for, any council, ministry or traditional authority. Weather: Open-Meteo.com (CC BY 4.0). Research: OpenAlex.org. Headlines, opportunities and health alerts: Google News, linking to the original publishers. Schools, clinics and hospitals: © OpenStreetMap contributors (ODbL). Area profiles: the public sources listed under each fact. ZiG rate: ExchangeRate-API.com. Prices and emergency numbers: the sources listed with them. For personal and school use, not for sale.</p>
   <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="main" id="setClose">Done</button></div>
 </div></dialog>
 
@@ -231,7 +240,7 @@ const ITEMS = new Map();
 function track(list) { list.forEach(it => ITEMS.set(keyOf(it), it)); return list; }
 
 /* ---------- fetching ---------- */
-const WEATHER_Q = 'current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset&timezone=Africa%2FHarare&forecast_days=7';
+const WEATHER_Q = 'current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset&timezone=Africa%2FHarare&forecast_days=7';
 const liveWeather = a => getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${a.lat}&longitude=${a.lon}&${WEATHER_Q}`);
 
 async function liveResearch(a, query) {
@@ -373,6 +382,7 @@ async function refreshAll(force) {
   const before = newCounts();
   let ok = false;
   for (const a of selAreas()) { try { ok = (await refreshArea(a, force)) || ok; } catch {} }
+  try { ok = (await loadExtras(force)) || ok; } catch {}
   if (ok) { lastRefresh = Date.now(); store.set('eh_last', lastRefresh); }
   busy = false; $('#refreshBtn').classList.remove('spin');
   if (!store.get('eh_seeded2', false) && allNews().length) { markSeen(allOpps()); markSeen(allHealth()); store.set('eh_seeded2', true); }
@@ -439,8 +449,10 @@ function itemCard(it, fresh) {
   return `<div class="card"><h3>${fresh ? '<span class="new">NEW</span>' : ''}<a href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener">${esc(it.title)}</a></h3>
   <div class="meta">${sel.length > 1 && it.area ? `<span class="tag">${esc(it.area)}</span>` : ''}${it.open ? '<span class="tag">Free to read</span>' : ''}${esc(meta)}</div>
   <div style="margin-top:8px"><button class="act" data-save="${esc(k)}">${isSaved(it) ? '★ Saved' : '☆ Save'}</button>
+  <a class="act wa" href="${esc(waLink(it.title, it.url))}" target="_blank" rel="noopener">WhatsApp</a>
   <button class="act" data-share="${esc(k)}">↗ Share</button></div></div>`;
 }
+const waLink = (title, url) => 'https://wa.me/?text=' + encodeURIComponent(title + '\n' + url + '\n\n(eKhaya Area Hub)');
 document.addEventListener('click', e => {
   const s = e.target.closest('[data-save]');
   if (s) { const it = ITEMS.get(s.dataset.save) || saved.find(x => keyOf(x) === s.dataset.save); if (it) { toggleSave(it); s.textContent = isSaved(it) ? '★ Saved' : '☆ Save'; if (tab === 'saved') renderSaved(); } }
@@ -510,7 +522,7 @@ const view = { fresh: null, newsArea: 'All', newsSrc: 'All', newsQ: '', newsOnly
 
 function render() {
   renderChips(); badges();
-  ({ today: renderToday, weather: renderWeather, news: renderNews, area: renderArea, research: renderResearch, saved: renderSaved })[tab]();
+  ({ today: renderToday, weather: renderWeather, news: renderNews, area: renderArea, markets: renderMarkets, research: renderResearch, saved: renderSaved })[tab]();
 }
 function renderChips() {
   $('#areaChips').innerHTML = allAreas().map(a => `<button class="achip ${sel.includes(a.id) ? 'on' : ''}" data-area="${esc(a.id)}">${esc(a.name)}</button>`).join('') +
@@ -541,13 +553,13 @@ function renderToday() {
   });
   const local = allHealth().filter(i => i.area !== 'Zimbabwe' && age(i.date) < 14 * DAY), natl = allHealth().filter(i => i.area === 'Zimbabwe' && age(i.date) < 7 * DAY);
   const hl = track([...local, ...natl]).slice(0, 3), op = track(allOpps()).slice(0, 3);
-  const line = n => `<div class="day" style="cursor:default"><div>${seen.has(keyOf(n)) ? '' : '<span class="new">NEW</span>'}<a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="meta"><span class="tag">${esc(n.area)}</span>${esc(n.source || '')} · ${esc(ago(n.date))}</div></div></div>`;
+  const line = n => `<div class="day" style="cursor:default"><div>${seen.has(keyOf(n)) ? '' : '<span class="new">NEW</span>'}<a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="meta"><span class="tag">${esc(n.area)}</span>${esc(n.source || '')} · ${esc(ago(n.date))} · <a class="act wa" href="${esc(waLink(n.title, n.url))}" target="_blank" rel="noopener">WhatsApp</a></div></div></div>`;
   if (hl.length) h += `<div class="card" style="border-left:4px solid var(--warn)"><h2>Health alerts</h2>${hl.map(line).join('')}<button class="ghost more" data-seg="health">All health alerts</button></div>`;
   if (op.length) h += `<div class="card"><h2>Opportunities</h2>${op.map(line).join('')}<button class="ghost more" data-seg="opps">All opportunities</button></div>`;
   const news = track(allNews()).slice(0, 6), res = track(allResearch()).sort((x, y) => (y.year || 0) - (x.year || 0)).slice(0, 3);
   const nn = newCounts();
   h += `<div class="card"><h2>Latest headlines ${nn.news ? `<span class="new">${nn.news} new</span>` : ''}</h2>` +
-    (news.length ? news.map(n => `<div class="day" style="cursor:default"><div><a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="meta">${sel.length > 1 ? `<span class="tag">${esc(n.area)}</span>` : ''}${esc(n.source || '')} · ${esc(ago(n.date))}</div></div></div>`).join('') : '<p class="meta">No headlines saved yet.</p>') +
+    (news.length ? news.map(n => `<div class="day" style="cursor:default"><div><a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="meta">${sel.length > 1 ? `<span class="tag">${esc(n.area)}</span>` : ''}${esc(n.source || '')} · ${esc(ago(n.date))} · <a class="act wa" href="${esc(waLink(n.title, n.url))}" target="_blank" rel="noopener">WhatsApp</a></div></div></div>`).join('') : '<p class="meta">No headlines saved yet.</p>') +
     `<button class="ghost more" data-go="news">See all news</button></div>`;
   h += `<div class="card"><h2>Recent research</h2>` +
     (res.length ? res.map(r => `<div class="day" style="cursor:default"><div><a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">${esc(r.title)}</a><div class="meta">${esc([r.authors, r.year].filter(Boolean).join(' · '))}</div></div></div>`).join('') : '<p class="meta">No research saved yet.</p>') +
@@ -580,9 +592,9 @@ function renderWeather() {
        <h3 style="margin-top:14px">Chance of rain, next 24 hours</h3>${rainChart(a, d)}</div>
        <div class="card"><h3>7-day forecast</h3><div class="meta" style="margin-bottom:4px">Tap a day for the hours.</div>${dy.time.map((t, i) => `<div class="day" data-a="${esc(a.id)}" data-day="${esc(t)}"><span style="width:82px">${i ? esc(dayName(t, { weekday: 'short', day: 'numeric' })) : 'Today'}</span><span>${wx(dy.weather_code[i])[1]}</span><span class="meta">${dy.precipitation_probability_max[i] ?? 0}% · ${dy.precipitation_sum[i]} mm</span><span><b>${Math.round(dy.temperature_2m_max[i])}°</b> / ${Math.round(dy.temperature_2m_min[i])}°</span></div>`).join('')}
        <div class="meta" style="margin-top:8px">Sunrise ${esc((dy.sunrise?.[0] || '').slice(11))} · sunset ${esc((dy.sunset?.[0] || '').slice(11))}</div></div>
-       <div class="card"><h3>Farming tip for ${esc(a.name)}</h3><p>${esc(tipFor(d))}</p></div>`;
+       ${farmHTML(a, d)}`;
   });
-  el.innerHTML = h + '<div class="stat">Weather data: Open-Meteo.com</div>';
+  el.innerHTML = h + farmSources() + '<div class="stat">Weather data: Open-Meteo.com</div>';
 }
 
 function renderNews() {
@@ -679,10 +691,10 @@ function renderArea() {
   const el = $('#area'), areas = selAreas();
   if (!areas.some(a => a.id === view.areaPick)) view.areaPick = areas[0].id;
   const a = areaById(view.areaPick);
-  const segs = [['profile', 'Profile'], ['places', 'Schools & clinics'], ['opps', 'Opportunities'], ['health', 'Health alerts']];
+  const segs = [['profile', 'Profile'], ['places', 'Schools & clinics'], ['opps', 'Opportunities'], ['health', 'Health alerts'], ['sos', 'Emergency']];
   let h = areas.length > 1 ? `<div class="row scroll" style="margin-bottom:8px">${areas.map(x => `<button class="chip ${x.id === a.id ? 'on' : ''}" data-apick="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>` : '';
   h += `<div class="seg">${segs.map(([k, l]) => `<button class="chip ${k === view.areaSeg ? 'on' : ''}" data-aseg="${k}">${l}</button>`).join('')}</div>`;
-  h += view.areaSeg === 'profile' ? profileHTML(a) : view.areaSeg === 'places' ? placesHTML(a) : feedHTML(a, view.areaSeg === 'opps' ? 'opps' : 'health', view.areaSeg);
+  h += view.areaSeg === 'profile' ? profileHTML(a) : view.areaSeg === 'places' ? placesHTML(a) : view.areaSeg === 'sos' ? sosHTML(a) : feedHTML(a, view.areaSeg === 'opps' ? 'opps' : 'health', view.areaSeg);
   el.innerHTML = h + INDEP;
   const pq = $('#pq'); if (pq) pq.oninput = () => { const p = pq.selectionStart; view.placeQ = pq.value; view.placeN = 60; renderArea(); const n = $('#pq'); n.focus(); n.setSelectionRange(p, p); };
   if ($('#placeMore')) $('#placeMore').onclick = () => { view.placeN += 60; renderArea(); };
@@ -743,9 +755,103 @@ function renderSaved() {
   $('#sClear').onclick = () => { if (confirm('Remove all saved items?')) { saved = []; store.set('eh_saved', saved); renderSaved(); } };
 }
 
+/* ---------- markets, emergency numbers and farming calendar ---------- */
+let REF = store.get('eh_ref', null), MKT = store.get('eh_mkt', null);
+async function loadExtras(force) {
+  let got = false;
+  if (location.protocol.startsWith('http')) {
+    try { const r = await getJSON('reference.json?t=' + Date.now(), 10000, { cache: 'no-store' }); if (r && r.emergency) { REF = r; store.set('eh_ref', REF); got = true; } } catch {}
+    try { const m = await getJSON('data/markets.json?t=' + Date.now(), 10000, { cache: 'no-store' }); if (m && m.updated) { MKT = m; store.set('eh_mkt', MKT); got = true; } } catch {}
+  }
+  // Opened as a file, or the hub file has no rate yet: ask the rate service directly.
+  if (!settings.saver && navigator.onLine && !(MKT && MKT.rate) && (force || age(store.get('eh_rateT', 0)) > 6 * HOUR)) {
+    try {
+      const j = await getJSON('https://open.er-api.com/v6/latest/USD', 10000); store.set('eh_rateT', Date.now());
+      if (j.rates && j.rates.ZWG) { MKT = { ...(MKT || { news: {} }), rate: { usd_zwg: j.rates.ZWG, asOf: j.time_last_update_utc, checked: new Date().toISOString(), provider: 'ExchangeRate-API', url: 'https://www.exchangerate-api.com' } }; store.set('eh_mkt', MKT); got = true; }
+    } catch {}
+  }
+  return got;
+}
+const srcList = (list) => `<ol class="pl">${(list || []).map(x => `<li><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.label)}</a></li>`).join('')}</ol>`;
+const refSup = (sources, s) => (s == null ? [] : Array.isArray(s) ? s : [s]).map(i => sources?.[i] ? `<sup><a href="${esc(safeUrl(sources[i].url))}" target="_blank" rel="noopener" title="${esc(sources[i].label)}">[${i + 1}]</a></sup>` : '').join('');
+const fmtDate = d => { const t = Date.parse(d); return t ? new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
+
+function renderMarkets() {
+  const el = $('#markets'), P = REF?.prices, rate = MKT?.rate, news = MKT?.news || {};
+  let h = '';
+  h += `<div class="card"><h2>ZiG and US dollar</h2>` + (rate ? `<div class="mini"><span class="t">${(+rate.usd_zwg).toFixed(2)}</span><div><div>ZiG for US$1</div><div class="meta">US$1 = ${(+rate.usd_zwg).toFixed(2)} ZiG · ZiG 100 = US$${(100 / rate.usd_zwg).toFixed(2)}</div></div></div>
+     <p class="meta">Rate from <a href="${esc(safeUrl(rate.url))}" target="_blank" rel="noopener">${esc(rate.provider)}</a>, dated ${esc(fmtDate(rate.asOf) || rate.asOf)}, checked ${esc(ago(rate.checked))}. This is a market rate, not the Reserve Bank's official interbank rate, and street rates can differ.</p>`
+    : '<p class="meta">No rate saved yet. Connect to the internet once and it will load.</p>') + '</div>';
+  const topics = [['maize', 'Maize and grain (GMB)'], ['tobacco', 'Tobacco'], ['cattle', 'Cattle and beef']];
+  topics.forEach(([k, title]) => {
+    const items = (P?.items || []).filter(x => x.topic === k), hl = (news[k] || []).slice(0, 5);
+    h += `<div class="card"><h2>${esc(title)}</h2>` +
+      items.map(x => `<div class="price"><div>${esc(x.item)}<div class="meta">${esc(x.note || '')}</div></div><b>${esc(x.value)}${refSup(P.sources, x.src)}</b></div>`).join('') +
+      (hl.length ? `<h3 style="margin-top:10px">Latest price news</h3>` + hl.map(n => `<div class="day" style="cursor:default"><div><a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="meta">${esc(n.source || '')} · ${esc(ago(n.date))} · <a class="act wa" href="${esc(waLink(n.title, n.url))}" target="_blank" rel="noopener">WhatsApp</a></div></div></div>`).join('') : '') + '</div>';
+  });
+  if ((news.zig || []).length) h += `<div class="card"><h2>Currency news</h2>` + news.zig.slice(0, 5).map(n => `<div class="day" style="cursor:default"><div><a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="meta">${esc(n.source || '')} · ${esc(ago(n.date))} · <a class="act wa" href="${esc(waLink(n.title, n.url))}" target="_blank" rel="noopener">WhatsApp</a></div></div></div>`).join('') + '</div>';
+  if (P) h += `<div class="card"><h2>Sources</h2>${srcList(P.sources)}<p class="meta" style="margin-top:8px">Fixed prices were last checked on ${esc(fmtDate(P.updated))}. Price news updates every hour${MKT?.updated ? ', last ' + esc(ago(MKT.updated)) : ''}. Check prices with the buyer before you sell.</p></div>`;
+  el.innerHTML = h + INDEP;
+}
+
+function sosHTML(a) {
+  const E = REF?.emergency;
+  if (!E) return '<div class="empty">Emergency numbers load the first time the hub connects to the internet.</div>';
+  const tel = n => `<a class="tel" href="tel:${esc(n.replace(/\s/g, ''))}">${esc(n.length > 4 ? n.replace(/^(\d{4})(\d{3})(\d+)$/, '$1 $2 $3') : n)}</a>`;
+  const hosp = [...new Set([...(a.profile?.institutions || []).filter(x => /hospital/i.test(x.name + ' ' + x.what)).map(x => x.name),
+    ...((cacheOf(a.id).places?.health) || []).filter(x => x.type === 'Hospital' && !HIDE_PLACES.test(x.name)).map(x => x.name)])];
+  return `<div class="alert">In danger now? Call <b>112</b> from a mobile phone or <b>999</b> from a landline.</div>
+    <div class="card"><h2>Emergency numbers</h2>${E.numbers.map(x => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(x.name)}</b>${refSup(E.sources, x.src)}<div>${x.nums.map(tel).join('')}</div><div class="meta">${esc(x.note || '')}</div></div>`).join('')}
+    <p class="meta" style="margin-top:8px">These numbers work across Zimbabwe, including ${esc(a.name)}. Tap a number to call it.</p></div>
+    <div class="card"><h2>Hospitals in ${esc(a.name)}</h2>${hosp.length ? `<ul class="pl">${hosp.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '<p class="meta">None saved yet.</p>'}<p class="meta" style="margin-top:8px">${esc(E.missing)}</p></div>
+    <div class="card"><h2>Sources</h2>${srcList(E.sources)}<p class="meta">Last checked ${esc(fmtDate(E.updated))}.</p></div>`;
+}
+
+const SPRAY_WIND = [6, 19], SPRAY_DRY_H = 6;
+function farmPlan(d) {
+  const dy = d.daily, H = d.hourly, rain = dy.precipitation_sum.map(x => x || 0);
+  const sum3 = i => rain.slice(i, i + 3).reduce((x, y) => x + y, 0);
+  const now3 = sum3(0);
+  let best = 0; for (let i = 1; i + 2 < rain.length; i++) if (sum3(i) > sum3(best)) best = i;
+  const week = rain.reduce((x, y) => x + y, 0), r1 = n => Math.round(n);
+  const plant = now3 >= 20
+    ? { ok: true, t: `About ${r1(now3)} mm of rain is forecast over the next 3 days. That is enough to count as the start of the rains (20 mm over about three days), and maize needs 22 mm or more to come up. Soya needs at least 30 mm. Plant once the soil is wet, and plant in stages in case the rain stops.` }
+    : sum3(best) >= 20
+      ? { ok: false, t: `Wait. About ${r1(sum3(best))} mm is forecast over the 3 days from ${dayName(dy.time[best])}. Plant once that rain has wet the soil, if it comes.` }
+      : { ok: false, t: `Wait. Only about ${r1(week)} mm is forecast for the whole week. Planting advice is to wait for at least 20 mm over about three days.` };
+  const hasWind = Array.isArray(H.wind_speed_10m);
+  const i0 = nowIndex(d), days = [];
+  for (const day of dy.time.slice(0, 3)) {
+    const slots = []; let cur = null;
+    H.time.forEach((t, i) => {
+      if (i < i0 || !t.startsWith(day)) return;
+      const hr = +t.slice(11, 13); if (hr < 6 || hr > 17) { cur = null; return; }
+      let dry = true;
+      for (let k = i; k <= i + SPRAY_DRY_H && k < H.time.length; k++) if ((H.precipitation[k] || 0) > 0 || (H.precipitation_probability[k] ?? 0) >= 30) { dry = false; break; }
+      const w = hasWind ? H.wind_speed_10m[i] : 10, calm = w >= SPRAY_WIND[0] && w <= SPRAY_WIND[1];
+      if (dry && calm) { if (cur && cur.end === hr) cur.end = hr + 1; else { cur = { start: hr, end: hr + 1 }; slots.push(cur); } } else cur = null;
+    });
+    days.push({ day, slots });
+  }
+  const heavy = dy.time.map((t, i) => [t, rain[i]]).filter(([, r]) => r >= 25);
+  return { plant, days, heavy, hasWind };
+}
+function farmHTML(a, d) {
+  const f = farmPlan(d), hh = n => String(n).padStart(2, '0') + ':00';
+  return `<div class="card"><h2>Farming calendar for ${esc(a.name)}</h2>
+    <h3 style="margin-top:8px">${f.plant.ok ? '🌱 Planting: good window' : '🌱 Planting'}</h3><p>${esc(f.plant.t)}</p>
+    <h3 style="margin-top:12px">🧴 Spraying times</h3>
+    ${f.days.map((x, i) => `<div style="margin:6px 0"><b>${i ? esc(dayName(x.day, { weekday: 'long' })) : 'Today'}:</b> ${x.slots.length ? x.slots.slice(0, 3).map(s => `<span class="slot">${hh(s.start)}–${hh(s.end)}</span>`).join('') : '<span class="meta">No good time. Rain or wind is expected.</span>'}</div>`).join('')}
+    <p class="meta">Times between 06:00 and 18:00 with wind of ${SPRAY_WIND[0]} to ${SPRAY_WIND[1]} km/h and no rain forecast for ${SPRAY_DRY_H} hours after.${f.hasWind ? '' : ' Wind for each hour is not in this saved forecast yet, so only rain was checked.'} Always follow the product label.</p>
+    ${f.heavy.length ? `<h3 style="margin-top:12px">⛈ Heavy rain</h3><p>${f.heavy.map(([t, r]) => `${esc(dayName(t, { weekday: 'long' }))} (${Math.round(r)} mm)`).join(', ')}: fertiliser and sprays put on just before may wash off.</p>` : ''}
+    <h3 style="margin-top:12px">This week</h3><p>${esc(tipFor(d))}</p>
+    <p class="meta" style="margin-top:8px">A guide worked out from the forecast. Follow your AGRITEX extension officer for your ward.</p></div>`;
+}
+function farmSources() { return REF?.farming ? `<div class="card"><h2>Farming calendar sources</h2>${srcList(REF.farming.sources)}</div>` : ''; }
+
 /* ---------- settings ---------- */
 function openSettings() {
-  $('#intSel').value = String(settings.interval); $('#saverChk').checked = !!settings.saver;
+  $('#intSel').value = String(settings.interval); $('#saverChk').checked = !!settings.saver; $('#langSel').value = settings.lang || 'en';
   $('#areaList').innerHTML = allAreas().map(a => esc(a.name) + (a.custom ? ` <button class="act" data-del="${esc(a.id)}" style="margin:0 6px 0 2px">✕</button>` : '')).join(', ');
   let bytes = 0; try { for (const k of Object.keys(localStorage)) if (k.startsWith('eh_')) bytes += (localStorage.getItem(k) || '').length; } catch {}
   $('#storeInfo').textContent = `About ${Math.max(1, Math.round(bytes / 1024))} KB on this phone. Clearing keeps your saved items and areas.`;
@@ -799,6 +905,161 @@ $('#geoRes').addEventListener('click', e => {
   if (!sel.includes(id)) { sel.push(id); store.set('eh_sel', sel); }
   $('#addDlg').close(); toast(g.name + ' added. Collecting its news, research and weather…'); render(); refreshAll(true);
 });
+
+/* ---------- ChiShona ---------- */
+// Exact phrases first, then patterns. News, research titles and area profiles stay as published.
+const SN = {
+  'Today': 'Nhasi', 'Weather': 'Mamiriro ekunze', 'News': 'Nhau', 'Area': 'Nharaunda', 'Markets': 'Misika', 'Research': 'Tsvakurudzo', 'Saved': 'Zvachengetwa',
+  '+ Add area': '+ Wedzera nzvimbo', 'Update now': 'Vandudza zvino', 'Settings': 'Marongero', 'Starting…': 'Kutanga…', 'Updating…': 'Kuvandudza…',
+  'Health alerts': 'Yambiro dzehutano', 'All health alerts': 'Yambiro dzese dzehutano', 'Opportunities': 'Mikana', 'All opportunities': 'Mikana yese',
+  'Latest headlines': 'Nhau dzichangobuda', 'See all news': 'Ona nhau dzese', 'Recent research': 'Tsvakurudzo itsva', 'Explore research': 'Ongorora tsvakurudzo',
+  'Look further': 'Tsvaga zvimwe', 'Videos': 'Mavhidhiyo', 'Photos': 'Mifananidzo', 'Map': 'Mepu', 'Share this app on WhatsApp': 'Tumira app iyi paWhatsApp',
+  'No headlines saved yet.': 'Hapana nhau dzakachengetwa.', 'No research saved yet.': 'Hapana tsvakurudzo yakachengetwa.',
+  'eKhaya Area Hub is an independent community page. It is not an official council, government or traditional authority site. Each fact links to where it came from.':
+    'eKhaya Area Hub ipeji yenharaunda yakazvimirira. Haisi peji yekanzuru, yehurumende kana yevatungamiri vechivanhu. Chokwadi chimwe nechimwe chine chinongedzo kunopachakabva.',
+  'Clear sky': 'Denga rakajeka', 'Mostly clear': 'Kwakajeka', 'Partly cloudy': 'Makore mashoma', 'Overcast': 'Kwakafukidzwa nemakore', 'Fog': 'Mhute',
+  'Light drizzle': 'Kumvura zvishoma', 'Drizzle': 'Kumvura', 'Heavy drizzle': 'Kumvura zvakanyanya', 'Light rain': 'Mvura shoma', 'Rain': 'Mvura', 'Heavy rain': 'Mvura zhinji',
+  'Showers': 'Mvura inopfapfaidza', 'Violent showers': 'Mvura ine simba', 'Thunderstorm': 'Mabhanan\'ana', 'Thunderstorm, hail': 'Mabhanan\'ana nechimvuramabwe', 'Mixed': 'Zvakasiyana',
+  'Humidity': 'Hunyoro', 'Wind': 'Mhepo', 'Rain now': 'Mvura zvino', 'Chance of rain, next 24 hours': 'Mukana wemvura, maawa 24 anotevera',
+  'Chance of rain for the next 24 hours': 'Mukana wemvura, maawa 24 anotevera', 'Tap a bar to see that hour.': 'Bata bhawa kuti uone awa iroro.',
+  '7-day forecast': 'Fungidziro yemazuva 7', 'Tap a day for the hours.': 'Bata zuva kuti uone maawa.', 'Now': 'Zvino', 'No hourly detail for this day.': 'Hapana ruzivo rweawa nerawa rezuva iri.',
+  'Mostly dry week ahead: good for harvesting, drying and field work.': 'Svondo rinouya rakaoma zvakanyanya: zvakanaka kukohwa, kuomesa nekushanda muminda.',
+  'Wet week ahead: protect stored grain and expect muddy roads.': 'Svondo rinouya rine mvura: chengetedzai zviyo zvakachengetwa uye tarisirai matope mumigwagwa.',
+  'Some rain this week: plan outdoor work around the wet days.': 'Mvura shoma svondo rino: rongai basa rekunze muchidzivisa mazuva emvura.',
+  'Weather data: Open-Meteo.com': 'Mamiriro ekunze anobva ku: Open-Meteo.com',
+  '🌱 Planting: good window': '🌱 Kudyara: nguva yakanaka', '🌱 Planting': '🌱 Kudyara', '🧴 Spraying times': '🧴 Nguva dzekupfapfaidza mishonga', '⛈ Heavy rain': '⛈ Mvura zhinji',
+  'No good time. Rain or wind is expected.': 'Hapana nguva yakanaka. Mvura kana mhepo zvinotarisirwa.', 'This week': 'Svondo rino',
+  'A guide worked out from the forecast. Follow your AGRITEX extension officer for your ward.': 'Iri igwara rakabva pafungidziro yemamiriro ekunze. Teverai mupi wezano weAGRITEX wewadhi yenyu.',
+  'Farming calendar sources': 'Pakabva ruzivo rwekarenda yekurima',
+  'Search headlines…': 'Tsvaga nhau…', 'All areas': 'Nzvimbo dzese', 'All sources': 'Pakabva pese', 'WhatsApp': 'WhatsApp', '☆ Save': '☆ Chengeta', '★ Saved': '★ Zvachengetwa',
+  '↗ Share': '↗ Govera', 'Free to read': 'Kuverenga mahara', 'NEW': 'ITSVA', 'Show more': 'Ona zvimwe', 'Nothing matches.': 'Hapana chinoenderana.',
+  'Profile': 'Ruzivo', 'Schools & clinics': 'Zvikoro nemakiriniki', 'Emergency': 'Njodzi', 'History': 'Nhoroondo', 'Wards': 'Mawadhi',
+  'Traditional leadership': 'Hutungamiri hwechivanhu', 'Chieftainships': 'Ushe', 'Headmen': 'Masadunhu', 'Village heads': 'Vasabhuku', 'Not listed yet.': 'Hazvisati zvanyorwa.',
+  'Schools, missions and health centres': 'Zvikoro, mamishoni nenzvimbo dzehutano', 'Full list from the map': 'Rondedzero yakazara kubva pamepu', 'Economy': 'Hupfumi', 'Sources': 'Pakabva ruzivo',
+  'Spotted something wrong or missing, such as a headman\'s or village head\'s name? Send it with a source and it can be added.': 'Waona chakakanganisika kana chisipo, sezita rasadunhu kana rasabhuku? Chitumire pamwe nepachakabva kuti chiwedzerwe.',
+  'Search schools, clinics, hospitals…': 'Tsvaga zvikoro, makiriniki, zvipatara…',
+  'What the area offers': 'Zvinowanikwa munzvimbo iyi', 'Search vacancies': 'Tsvaga mabasa', 'Search tenders': 'Tsvaga materenda',
+  'Check every job or tender with the organisation itself. Never pay anyone to get a job.': 'Simbisai basa rimwe nerimwe kana tenda nesangano racho pacharo. Musambobhadhara munhu kuti muwane basa.',
+  'Nothing in the last 45 days.': 'Hapana chakabuda mumazuva 45 apfuura.',
+  'These are news headlines about health, not medical advice. Follow the Ministry of Health and Child Care and your nearest clinic.': 'Idzi inhau dzehutano, kwete zano rechiremba. Teverai Ministry of Health and Child Care nekiriniki iri pedyo nemi.',
+  'Health background': 'Ruzivo rwehutano', 'No local health alerts in the last 45 days.': 'Hapana yambiro dzehutano dzemunzvimbo mumazuva 45 apfuura.', 'No national alerts saved.': 'Hapana yambiro dzenyika dzakachengetwa.',
+  'Emergency numbers': 'Nhamba dzenjodzi', 'Police': 'Mapurisa', 'Ambulance': 'Amburenzi', 'Fire': 'Vadzimi vemoto', 'Any emergency': 'Njodzi ipi neipi',
+  'Emergency from a mobile phone': 'Njodzi kubva panharembozha', 'NetOne emergency call centre (MARS)': 'Nzvimbo yeNetOne yekufonera njodzi (MARS)',
+  'ZESA electricity faults (ZETDC 24-hour contact centre)': 'Matambudziko emagetsi eZESA (nzvimbo yeZETDC inoshanda maawa 24)',
+  'From a landline': 'Kubva parunhare rwepamba', 'Fire, ambulance and police, from a landline': 'Vadzimi vemoto, amburenzi nemapurisa, kubva parunhare rwepamba',
+  'For NetOne lines': 'Kune vanoshandisa NetOne', 'Free help line for children, from any mobile network': 'Nhamba yerubatsiro rwevana yemahara, kubva panetiweki ipi neipi',
+  'In danger now? Call': 'Muri munjodzi zvino? Fonerai', 'from a mobile phone or': 'kubva panharembozha kana', 'from a landline.': 'kubva parunhare rwepamba.',
+  'None saved yet.': 'Hapana zvakachengetwa.',
+  'No official published list of police station, clinic or hospital phone numbers for each district was found. The district hospitals are named below. Check numbers with the nearest police station or clinic.':
+    'Hapana rondedzero yepamutemo yakabudiswa yenhamba dzemapurisa, makiriniki kana zvipatara zvedunhu rimwe nerimwe yawanikwa. Zvipatara zvedunhu zvanyorwa pano. Simbisai nhamba pachiteshi chemapurisa kana kiriniki iri pedyo.',
+  'ZiG and US dollar': 'ZiG nedhora reAmerica', 'ZiG for US$1': 'ZiG paUS$1', 'Rate from': 'Mutengo wemari kubva ku',
+  'Maize and grain (GMB)': 'Chibage nezviyo (GMB)', 'Tobacco': 'Fodya', 'Cattle and beef': 'Mombe nenyama', 'Maize and traditional grains': 'Chibage nezviyo zvechivanhu',
+  'Soya beans': 'Soya', 'Wheat (winter crop)': 'Gorosi (rechando)', 'Tobacco, 2026 season average': 'Fodya, avhareji yemwaka wa2026', 'Cattle': 'Mombe',
+  'No dated price found': 'Hapana mutengo une zuva wawanikwa', 'Latest price news': 'Nhau dzemitengo dzichangobuda', 'Currency news': 'Nhau dzemari',
+  'GMB producer price for the 2026/27 summer season, announced 10 September 2026': 'Mutengo weGMB kuvarimi wemwaka wezhizha wa2026/27, wakaziviswa musi wa10 Gunyana 2026',
+  'GMB producer price, 2026/27 season': 'Mutengo weGMB kuvarimi, mwaka wa2026/27', 'GMB planning price, 2026/27 season': 'Mutengo weGMB wekuronga, mwaka wa2026/27',
+  'GMB producer price announced 10 September 2026': 'Mutengo weGMB kuvarimi wakaziviswa musi wa10 Gunyana 2026',
+  'Down from US$3.33 in 2025. About 354 million kg sold for about US$882 million. Auction floors closed on 31 July 2026. TIMB figures.':
+    'Yadzikira kubva paUS$3.33 muna2025. Makirogiramu anosvika 354 miriyoni akatengeswa nemari inosvika US$882 miriyoni. Nzvimbo dzekutengesera dzakavharwa musi wa31 Chikunguru 2026. Nhamba dzeTIMB.',
+  'No public source with a dated cattle price was found. Cattle and beef price news is collected below as it comes out.':
+    'Hapana pakabva paruzhinji pane mutengo wemombe une zuva pawanikwa. Nhau dzemitengo yemombe nenyama dzinounganidzwa pazasi sezvadzinobuda.',
+  'No rate saved yet. Connect to the internet once and it will load.': 'Hapana mutengo wemari wakachengetwa. Batanidza paindaneti kamwe chete uchauya.',
+  'Filter, or search any topic…': 'Sefa, kana tsvaga chero musoro…', 'All topics': 'Misoro yese', 'Newest first': 'Itsva kutanga', 'Most cited': 'Dzinonyanya kutaurwa',
+  'Search': 'Tsvaga', 'Back to my areas': 'Dzokera kunzvimbo dzangu', 'Share my list': 'Govera rondedzero yangu', 'Remove all': 'Bvisa zvese',
+  'Research index: OpenAlex.org. A paper may mention the place without being mainly about it, so check each one.': 'Rondedzero yetsvakurudzo: OpenAlex.org. Pepa ringataura nezvenzvimbo iyi pasina kuti ndiyo musoro waro mukuru, saka ongororai rimwe nerimwe.',
+  'Nothing saved yet.': 'Hapana chakachengetwa.', 'Tap ☆ Save on any headline or paper to keep it here. Saved items stay on this phone, even offline.': 'Bata ☆ Chengeta panhau kana pepa ripi neripi kuti richengetwe pano. Zvakachengetwa zvinoramba zviri pafoni iyi, kunyangwe pasina indaneti.',
+  'Check for updates': 'Tarisa zvitsva', 'Only while the app is open and online': 'Chete kana app yakavhurwa uye iri pamhepo', 'Every 15 min': 'Maminitsi 15 ega ega',
+  'Every 30 min': 'Maminitsi 30 ega ega', 'Every hour': 'Awa imwe neimwe', 'Every 3 hours': 'Maawa 3 ega ega', 'Off (manual)': 'Kwete (ndichazviita pachangu)', 'Data saver': 'Kuchengetedza dhata',
+  'Use only the hub\'s own data file, which is small. Skips direct calls to the weather, news and research services.': 'Shandisa faira redhata rehub chete, iro duku. Haibatanidzi zvakananga nemasevhisi emamiriro ekunze, nhau netsvakurudzo.',
+  'Language': 'Mutauro', 'Buttons and headings. News and area profiles stay in English.': 'Mabhatani nemisoro. Nhau neruzivo rwenzvimbo zvinoramba zviri muChirungu.',
+  'Areas': 'Nzvimbo', '+ Add': '+ Wedzera', 'Stored copies': 'Zvakachengetwa pafoni', 'Clear': 'Dzima', 'Done': 'Zvapera', 'Add an area': 'Wedzera nzvimbo',
+  'Town, ward or district name': 'Zita reguta, wadhi kana dunhu', 'Find': 'Tsvaga', 'Zimbabwe only': 'Zimbabwe chete', 'Close': 'Vhara',
+  'Needs internet. The app will collect news, opportunities, health alerts, places, research and weather for the place you pick.': 'Inoda indaneti. App ichaunganidza nhau, mikana, yambiro dzehutano, nzvimbo, tsvakurudzo nemamiriro ekunze enzvimbo yaunosarudza.',
+  'No place found by that name. Try a nearby town.': 'Hapana nzvimbo yawanikwa nezita iroro. Edza guta riri pedyo.',
+  'Could not reach the place search. Try again later.': 'Kutsvaga nzvimbo hakuna kubudirira. Edzazve gare gare.',
+  'Ready. Anything that arrives from now on will be marked NEW.': 'Zvagadzirira. Chese chinosvika kubva zvino chichanzi ITSVA.', 'Up to date': 'Zvese zviri pazuva',
+  'Could not reach the services. Showing saved copies.': 'Masevhisi haana kuwanikwa. Ndiri kuratidza zvakachengetwa.', 'Offline. Showing saved copies.': 'Hapana indaneti. Ndiri kuratidza zvakachengetwa.',
+  'Keep at least one area selected.': 'Siya nzvimbo imwe chete yakasarudzwa.', 'Back online. Updating…': 'Indaneti yadzoka. Kuvandudza…', 'Data saver on': 'Kuchengetedza dhata kwabatidzwa',
+  'Data saver off': 'Kuchengetedza dhata kwadzimwa', 'Searching needs internet. You can still filter what is saved.': 'Kutsvaga kunoda indaneti. Unogona kusefa zvakachengetwa.',
+  'No results, or the research service could not be reached.': 'Hapana zvawanikwa, kana sevhisi yetsvakurudzo haina kuwanikwa.',
+  'Phone storage is full. Clear some saved copies in Settings.': 'Nzvimbo yekuchengetera pafoni yazara. Dzima zvimwe muMarongero.',
+  'Headlines link to the original publishers.': 'Nhau dzinoendesa kuvaparidzi vadzo.',
+  'Needs internet. The app will collect news, research and weather for the place you pick.': 'Inoda indaneti. App ichaunganidza nhau, tsvakurudzo nemamiriro ekunze enzvimbo yaunosarudza.',
+  'Hospital': 'Chipatara', 'Clinic': 'Kiriniki', 'Pharmacy': 'Kemisiti', 'Primary': 'Puraimari', 'Secondary': 'Sekondari', 'College': 'Koreji', 'University': 'Yunivhesiti', 'Kindergarten': 'Kireshi'
+};
+const DAYS_SN = { Monday: 'Muvhuro', Tuesday: 'Chipiri', Wednesday: 'Chitatu', Thursday: 'China', Friday: 'Chishanu', Saturday: 'Mugovera', Sunday: 'Svondo',
+  Mon: 'Muv', Tue: 'Chip', Wed: 'Chit', Thu: 'Chin', Fri: 'Chish', Sat: 'Mug', Sun: 'Svo' };
+const daySn = s => s.replace(/\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b/g, m => DAYS_SN[m]);
+const agoSn = s => s.replace(/\bjust now\b/g, 'izvozvi').replace(/\b(\d+) min ago\b/g, 'maminitsi $1 apfuura').replace(/\b(\d+) h ago\b/g, 'maawa $1 apfuura').replace(/\b(\d+) d ago\b/g, 'mazuva $1 apfuura');
+const SN_RE = [
+  [/^(Online|Offline, showing saved copies) · updated (.+)$/, (m, a, b) => (a === 'Online' ? 'Pamhepo' : 'Hapana indaneti, ndiri kuratidza zvakachengetwa') + ' · zvavandudzwa ' +
+    agoSn(b).replace(/^never/, 'hazvisati').replace(/ · next in (\d+) min/, ' · zvinotevera mumaminitsi $1').replace(' · next now', ' · zvinotevera zvino').replace(' · auto-update off', ' · kuvandudza kwega kwadzimwa')],
+  [/^High (\S+) · low (\S+) · rain (\S+)$/, 'Kupisa kukuru $1 · kuduku $2 · mvura $3'],
+  [/^(.+) · weather (.+)$/, (m, a, b) => a + ' · mamiriro ekunze ' + agoSn(b)],
+  [/^(.+) · now$/, '$1 · zvino'],
+  [/^(.+) · feels like (.+)$/, (m, a, b) => (SN[a] || a) + ' · zvinonzwika se' + b],
+  [/^Sunrise (\S+) · sunset (\S+)$/, 'Kubuda kwezuva $1 · kunyura kwezuva $2'],
+  [/^(⚠ )?(.*?)Heavy rain possible (today|on \w+) \((.+?)\)\. Watch rivers and roads\.$/, (m, w, a, d, mm) => (w || '') + a + 'Mvura zhinji ingangonaya ' + (d === 'today' ? 'nhasi' : 'ne' + daySn(d.slice(3))) + ' (' + mm + '). Chenjerai nzizi nemigwagwa.'],
+  [/^(\d+ )?(Mon|Tue|Wed|Thu|Fri|Sat|Sun)( \d+)?$/, m => daySn(m)],
+  [/^(⚠ )?(.*?)Strong winds possible (today|on \w+) \((.+?)\)\.$/, (m, w, a, d, k) => (w || '') + a + 'Mhepo ine simba ingangovepo ' + (d === 'today' ? 'nhasi' : 'ne' + daySn(d.slice(3))) + ' (' + k + ').'],
+  [/^(⚠ )?(.*?)Very hot (today|on \w+) \((.+?)\)\. Drink water and rest in shade\.$/, (m, w, a, d, t) => (w || '') + a + 'Kunopisa zvikuru ' + (d === 'today' ? 'nhasi' : 'ne' + daySn(d.slice(3))) + ' (' + t + '). Inwai mvura uye zororai mumumvuri.'],
+  [/^(.+): this forecast was saved (.+)\.$/, (m, a, b) => a + ': fungidziro iyi yakachengetwa ' + agoSn(b) + '.'],
+  [/^Farming calendar for (.+)$/, 'Karenda yekurima ye$1'],
+  [/^About (\d+) mm of rain is forecast over the next 3 days\. .*$/, 'Mvura inosvika $1 mm inotarisirwa mumazuva 3 anotevera. Izvi zvakakwana kuti zvinzi mvura yatanga (20 mm mumazuva anenge matatu), uye chibage chinoda 22 mm kana kupfuura kuti chimere. Soya inoda 30 mm zvishoma. Dyarai kana ivhu ranyorova, uye dyarai zvishoma nezvishoma kuitira kuti kana mvura ikamira musarasikirwa zvese.'],
+  [/^Wait\. About (\d+) mm is forecast over the 3 days from (\w+)\. .*$/, (m, mm, d) => 'Mirai. Mvura inosvika ' + mm + ' mm inotarisirwa mumazuva 3 kubva ne' + daySn(d) + '. Dyarai kana mvura iyoyo yanyorovesa ivhu, kana ikanaya.'],
+  [/^Wait\. Only about (\d+) mm is forecast for the whole week\. .*$/, 'Mirai. Mvura inosvika $1 mm chete ndiyo inotarisirwa svondo rese. Zano nderekuti mirai kusvikira pave ne20 mm mumazuva anenge matatu.'],
+  [/^Times between (\S+) and (\S+) with wind of (\d+) to (\d+) km\/h and no rain forecast for (\d+) hours after\.( Wind for each hour is not in this saved forecast yet, so only rain was checked\.)? Always follow the product label\.$/,
+    (m, a, b, w1, w2, h, nw) => `Nguva dziri pakati pa${a} na${b} mhepo iri pa${w1} kusvika ${w2} km/h uye pasina mvura inotarisirwa kwemaawa ${h} anotevera.${nw ? ' Mhepo yeawa imwe neimwe haisati iri mufungidziro iyi, saka mvura chete ndiyo yaongororwa.' : ''} Teverai zvakanyorwa pamushonga nguva dzese.`],
+  [/^(.+): fertiliser and sprays put on just before may wash off\.$/, (m, a) => daySn(a) + ': fetiraiza nemishonga zvaiswa mvura isati yanaya zvingangokukurwa.'],
+  [/^(Today|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday):$/, (m, d) => (d === 'Today' ? 'Nhasi' : DAYS_SN[d]) + ':'],
+  [/^Only new \((\d+)\)$/, 'Itsva chete ($1)'], [/^(\d+) headlines?$/, 'Nhau $1'], [/^(\d+) new$/, 'itsva $1'], [/^(\d+) items?$/, 'Zvinhu $1'],
+  [/^These headlines were saved (.+)\. They will update when you are online\.$/, (m, a) => 'Nhau idzi dzakachengetwa ' + agoSn(a) + '. Dzichavandudzwa kana muri pamhepo.'],
+  [/^(\d+) wards\. (.*)$/, 'Mawadhi $1. $2'],
+  [/^All \((\d+)\)$/, 'Zvese ($1)'],
+  [/^(Hospital|Clinic|Pharmacy|Primary|Secondary|College|University|Kindergarten)( \(\d+\)| · .*)?$/, (m, t, r) => SN[t] + (r || '')],
+  [/^From OpenStreetMap, within (.+), saved (.+)\. The map is kept by volunteers.*$/, (m, a, b) => 'Kubva kuOpenStreetMap, mukati me ' + a + ', zvakachengetwa ' + agoSn(b) + '. Mepu inochengetwa nevazvipiri, saka dzimwe nzvimbo dzingave dzisipo kana dzakasarira. © OpenStreetMap contributors.'],
+  [/^No schools or clinics saved for (.+) yet\.$/, 'Hapana zvikoro kana makiriniki akachengetwa e$1.'],
+  [/^Jobs, tenders and investment news \((\d+)\)$/, 'Nhau dzemabasa, materenda nekudyara mari ($1)'],
+  [/^Across Zimbabwe \((\d+)\)$/, 'Zimbabwe yose ($1)'],
+  [/^Updated (.+)\. Headlines link to the original publishers\.$/, (m, a) => 'Zvavandudzwa ' + agoSn(a) + '. Nhau dzinoendesa kuvaparidzi vadzo.'],
+  [/^These numbers work across Zimbabwe, including (.+)\. Tap a number to call it\.$/, 'Nhamba idzi dzinoshanda muZimbabwe yose, kusanganisira $1. Bata nhamba kuti uifonere.'],
+  [/^Hospitals in (.+)$/, 'Zvipatara zviri mu$1'], [/^Last checked (.+)\.$/, 'Zvakaongororwa pa$1.'],
+  [/^WhatsApp text only: (.+)$/, 'Mameseji eWhatsApp chete: $1'],
+  [/^US\$1 = (\S+) ZiG · ZiG 100 = US\$(\S+)$/, 'US$1 = $1 ZiG · ZiG 100 = US$$$2'],
+  [/^, dated (.+), checked (.+)\. This is a market rate.*$/, (m, a, b) => ', wezuva ' + a + ', waongororwa ' + agoSn(b) + '. Uyu mutengo wemusika, kwete mutengo wepamutemo weReserve Bank, uye mitengo yemumugwagwa ingasiyana.'],
+  [/^(US\$[\d.,]+) a (tonne|kg)$/, (m, v, u) => v + (u === 'kg' ? ' pakirogiramu' : ' pathani')],
+  [/^Fixed prices were last checked on (.+?)\. Price news updates every hour(, last (.+))?\. Check prices with the buyer before you sell\.$/, (m, a, x, b) => 'Mitengo yakatarwa yakapedzisira kuongororwa pa' + a + '. Nhau dzemitengo dzinovandudzwa awa imwe neimwe' + (b ? ', pakupedzisira ' + agoSn(b) : '') + '. Simbisai mitengo nemutengi musati matengesa.'],
+  [/^About (\d+) KB on this phone\. Clearing keeps your saved items and areas\.$/, 'Zvinosvika $1 KB pafoni iyi. Kudzima kunosiya zvawakachengeta nenzvimbo dzako.'],
+  [/^(\d+) new items? for (.+)$/, (m, n, a) => 'Zvitsva ' + n + ' zve' + a.replace(/ and /g, ' ne')],
+  [/^(.+) added to your view$/, '$1 yawedzerwa'], [/^(.+) added\. Collecting its news, research and weather…$/, '$1 yawedzerwa. Kuunganidza nhau, tsvakurudzo nemamiriro ekunze…'],
+  [/^(.+) website$/, 'Webhusaiti ye$1'], [/^(.*) · (\d+) citations$/, '$1 · kutaurwa: $2'],
+  [/^(.*\S) · (\d+ (?:min|h|d) ago|just now)( ·)?$/, (m, a, b, c) => a + ' · ' + agoSn(b) + (c || '')]
+];
+const NO_TR = 'a[target=_blank]:not(.chip):not(.act), .pl, .facts, #area .card > p:not(.meta), .chip[style], .noTr, select#langSel, script, style';
+function trText(v) {
+  const t = v.replace(/\s+/g, ' ').trim(); if (!t) return null;
+  if (SN[t]) return v.replace(t, SN[t]);
+  for (const [re, to] of SN_RE) if (re.test(t)) return v.replace(t, t.replace(re, to));
+  return null;
+}
+function translate(root) {
+  if (settings.lang !== 'sn' || !root) return;
+  if (root.nodeType === 3) { const pa = root.parentElement; if (pa && !pa.closest(NO_TR)) { const n = trText(root.nodeValue); if (n !== null && n !== root.nodeValue) root.nodeValue = n; } return; }
+  if (root.nodeType !== 1 || root.closest?.(NO_TR)) return;
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; const list = [];
+  while ((n = tw.nextNode())) list.push(n);
+  list.forEach(x => { const pa = x.parentElement; if (pa && !pa.closest(NO_TR)) { const v = trText(x.nodeValue); if (v !== null && v !== x.nodeValue) x.nodeValue = v; } });
+  [root, ...root.querySelectorAll('[placeholder],[title],[aria-label]')].forEach(e => ['placeholder', 'title', 'aria-label'].forEach(a => {
+    const v = e.getAttribute && e.getAttribute(a); if (v && SN[v]) e.setAttribute(a, SN[v]);
+  }));
+}
+if (settings.lang === 'sn') {
+  document.documentElement.lang = 'sn';
+  translate(document.body);
+  new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') translate(m.target); else m.addedNodes.forEach(translate); }))
+    .observe(document.body, { childList: true, subtree: true, characterData: true });
+}
+$('#langSel').onchange = e => { settings.lang = e.target.value; store.set('eh_settings', settings); location.reload(); };
 
 /* ---------- start ---------- */
 render(); setStatus();

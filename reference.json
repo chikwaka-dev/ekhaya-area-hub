@@ -1,0 +1,45 @@
+{
+ "prices": {
+  "updated": "2026-12-19",
+  "items": [
+   {"topic": "maize", "item": "Maize and traditional grains", "value": "US$432.00 a tonne", "note": "GMB producer price for the 2026/27 summer season, announced 10 September 2026", "src": 0},
+   {"topic": "maize", "item": "Soya beans", "value": "US$660.95 a tonne", "note": "GMB producer price, 2026/27 season", "src": 0},
+   {"topic": "maize", "item": "Sunflower", "value": "US$826.19 a tonne", "note": "GMB planning price, 2026/27 season", "src": 0},
+   {"topic": "maize", "item": "Wheat (winter crop)", "value": "US$531.93 a tonne", "note": "GMB producer price announced 10 September 2026", "src": 0},
+   {"topic": "tobacco", "item": "Tobacco, 2026 season average", "value": "US$2.49 a kg", "note": "Down from US$3.33 in 2025. About 354 million kg sold for about US$882 million. Auction floors closed on 31 July 2026. TIMB figures.", "src": 1},
+   {"topic": "cattle", "item": "Cattle", "value": "No dated price found", "note": "No public source with a dated cattle price was found. Cattle and beef price news is collected below as it comes out.", "src": null}
+  ],
+  "sources": [
+   {"label": "Pindula News, 14 September 2026: GMB announces maize, sunflower and soya bean prices for 2026/27", "url": "https://news.pindula.co.zw/2026/09/14/gmb-announces-maize-sunflower-soya-bean-prices-for-2026-27-season/"},
+   {"label": "All in Zimbabwe: tobacco auction floors close with sales worth US$882 million (TIMB figures)", "url": "https://www.allinzimbabwe.com/tobacco-auction-floors-close-with-sales-worth-us882-million-and-prices-well-down-on-last-year/"}
+  ]
+ },
+ "emergency": {
+  "updated": "2026-12-19",
+  "numbers": [
+   {"name": "Police", "nums": ["995"], "note": "From a landline", "src": 0},
+   {"name": "Ambulance", "nums": ["994"], "note": "From a landline", "src": 0},
+   {"name": "Fire", "nums": ["993"], "note": "From a landline", "src": 0},
+   {"name": "Any emergency", "nums": ["999"], "note": "Fire, ambulance and police, from a landline", "src": 0},
+   {"name": "Emergency from a mobile phone", "nums": ["112"], "note": "Econet, NetOne, Telecel and PowerTel", "src": [0, 1]},
+   {"name": "NetOne emergency call centre (MARS)", "nums": ["114"], "note": "For NetOne lines", "src": [0, 1]},
+   {"name": "Childline", "nums": ["116"], "note": "Free help line for children, from any mobile network", "src": 0},
+   {"name": "ZESA electricity faults (ZETDC 24-hour contact centre)", "nums": ["704", "0242704040", "08688003485", "08688003486"], "note": "WhatsApp text only: 0715 519 387, 0715 519 389, 0719 219 977", "src": [2, 3]}
+  ],
+  "missing": "No official published list of police station, clinic or hospital phone numbers for each district was found. The district hospitals are named below. Check numbers with the nearest police station or clinic.",
+  "sources": [
+   {"label": "POTRAZ numbering plan for Zimbabwe, sent to the ITU, 12 December 2018", "url": "https://www.itu.int/dms_pub/itu-t/oth/02/02/T02020000E90004PDFE.pdf"},
+   {"label": "UK Government travel advice for Zimbabwe: getting help (2026)", "url": "https://www.gov.uk/foreign-travel-advice/zimbabwe/getting-help"},
+   {"label": "Techzim, 23 January 2023: ZETDC opens a 24-hour national contact centre", "url": "https://www.techzim.co.zw/2023/01/zetdc-is-bringing-a-24-hour-national-contact-center/"},
+   {"label": "CITE, 12 May 2026: Reporting electricity faults to ZESA (numbers from ZETDC)", "url": "https://cite.org.zw/reporting-electricity-faults-to-zesa/"}
+  ]
+ },
+ "farming": {
+  "sources": [
+   {"label": "AllAfrica / Herald, October 2024: farmers told to wait for more rain (20 mm over about three days; maize 22 mm, soya 30 mm)", "url": "https://allafrica.com/stories/202410160258.html"},
+   {"label": "The Herald, 9 November 2022: farmers who received enough rain advised to plant, and to stagger planting", "url": "https://www.heraldonline.co.zw/farmers-who-received-enough-rains-advised-to-plant/"},
+   {"label": "Victoria Department of Health: wind speeds for pesticide spraying (6 to 19 km/h is ideal)", "url": "https://health.vic.gov.au/environmental-health/beaufort-wind-scale-for-pesticide-spraying"},
+   {"label": "Open-Meteo weather forecast", "url": "https://open-meteo.com"}
+  ]
+ }
+}

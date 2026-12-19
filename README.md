@@ -20,9 +20,12 @@ After that, the job runs by itself every hour. GitHub sometimes runs it a little
 ## Using the app
 - **Area chips** at the top: tap to show or hide Mutoko, Goromonzi, Murewa and Marondera. **+ Add area** finds any town or ward and starts collecting for it on that phone.
 - **Today:** weather for each area, warnings (heavy rain, strong wind, heat), the latest headlines and research, and quick links to videos, Facebook, Google Scholar, photos and the map.
-- **Weather:** tap a bar in the rain chart to see that hour; tap a day to see it hour by hour.
+- **Weather:** tap a bar in the rain chart to see that hour; tap a day to see it hour by hour. Each area has a **farming calendar**: whether the coming rain is enough to plant, the best spraying hours for the next three days (calm wind, no rain for six hours after) and heavy-rain warnings. Its sources are listed under it.
 - **News:** search, filter by area or newspaper, or show only new headlines.
-- **Area:** a profile of each area (history, wards, chiefs, schools, missions, clinics, economy) with a numbered source on every fact; **Schools & clinics** from OpenStreetMap with a map link for each; **Opportunities** (jobs, tenders, investment news) and **Health alerts** (local and national) updated every hour. Recent health alerts also show on Today.
+- **Area:** a profile of each area (history, wards, chiefs, schools, missions, clinics, economy) with a numbered source on every fact; **Schools & clinics** from OpenStreetMap with a map link for each; **Opportunities** (jobs, tenders, investment news) and **Health alerts** (local and national) updated every hour; **Emergency** numbers (police, ambulance, fire, 112, ZESA faults) that you tap to call, with sources, plus the area's hospitals. Recent health alerts also show on Today.
+- **Markets:** the ZiG to US dollar rate (updated every hour), GMB grain prices, the tobacco season average, and the latest maize, tobacco, cattle and currency price news. Fixed prices are dated and sourced; edit `reference.json` when new prices are announced.
+- **WhatsApp:** every headline, opportunity and health alert has a WhatsApp button that sends it to a chat or group.
+- **ChiShona:** ⚙ Settings → Language. Buttons, headings, weather and the farming calendar switch to ChiShona; news and area profiles stay as published.
 - **Research:** filter by topic, sort by newest or most cited, show only papers that are free to read, or search any topic online (for example "Chikwaka history").
 - **Saved:** keep headlines and papers, search them, and share the whole list on WhatsApp.
 - **⟳** updates now. **⚙ Data saver** uses only the small hourly files, to save airtime.
