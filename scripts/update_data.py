@@ -224,6 +224,19 @@ MARKET_TOPICS = [
 ]
 
 
+MARKET_ZIM = re.compile(r"\bGMB\b|\bTIMB\b|\bZiG\b|\bZWG\b|\bRBZ\b|Grain Marketing Board", re.I)
+MARKET_NOT = re.compile(r"crypto|token|market cap|bitcoin|ZIG Finance|Zignaly|Solana|court|sues|lover|thie(f|ves)|stock theft", re.I)
+MARKET_NOT_SRC = re.compile(r"tridge|bleap|binance|traders union|wansom", re.I)
+MARKET_NEED = re.compile(r"price|pric|market|GMB|TIMB|deliver|payment|paid|pay\b|harvest|surplus|import|export|auction|sale|sell|season|rate|currency|ZiG|cost|levy|tariff|stock|herd|abattoir", re.I)
+
+
+def market_ok(it, want):
+    t, src = it.get("title") or "", (it.get("source") or "").strip()
+    if not want.search(t) or MARKET_NOT.search(t) or MARKET_NOT_SRC.search(src) or not MARKET_NEED.search(t):
+        return False
+    return bool(ZIM_RE.search(t) or MARKET_ZIM.search(t) or ZIM_SOURCES.search(src) or re.search(r"\.zw$|zim", src, re.I))
+
+
 def fetch_markets(old):
     out = {"updated": now_iso(), "news": {}, "rate": old.get("rate"), "errors": []}
     try:
@@ -237,8 +250,9 @@ def fetch_markets(old):
     for key, queries, want in MARKET_TOPICS:
         found, errs = fetch_rss_queries([(q, key) for q in queries], "Zimbabwe", "markets", "Market")
         out["errors"] += errs
-        found = [i for i in found if want.search(i.get("title", "")) and not (FOREIGN_RE.search(i["title"]) and not ZIM_RE.search(i["title"]))]
-        out["news"][key] = merge_news((old.get("news") or {}).get(key, []), found, 180)[:15]
+        found = [i for i in found if market_ok(i, want)]
+        kept = [i for i in (old.get("news") or {}).get(key, []) if market_ok(i, want)]
+        out["news"][key] = merge_news(kept, found, 180)[:15]
     return out
 
 
