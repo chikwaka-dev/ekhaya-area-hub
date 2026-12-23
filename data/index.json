@@ -1,45 +1,45 @@
 {
- "updated": "2026-12-22T22:16:54Z",
+ "updated": "2026-12-23T02:42:47Z",
  "areas": [
   {
    "id": "mutoko",
    "name": "Mutoko",
-   "updated": "2026-12-22T22:13:47Z",
+   "updated": "2026-12-23T02:39:39Z",
    "news": 10,
    "research": 48,
    "opps": 3,
-   "health": 18,
+   "health": 19,
    "errors": 0
   },
   {
    "id": "goromonzi",
    "name": "Goromonzi",
-   "updated": "2026-12-22T22:14:37Z",
+   "updated": "2026-12-23T02:40:29Z",
    "news": 5,
    "research": 57,
    "opps": 8,
-   "health": 19,
+   "health": 20,
    "errors": 0
   },
   {
    "id": "murewa",
    "name": "Murewa",
-   "updated": "2026-12-22T22:15:27Z",
+   "updated": "2026-12-23T02:41:19Z",
    "news": 20,
    "research": 57,
    "opps": 3,
-   "health": 19,
+   "health": 20,
    "errors": 0
   },
   {
    "id": "marondera",
    "name": "Marondera",
-   "updated": "2026-12-22T22:16:16Z",
+   "updated": "2026-12-23T02:42:09Z",
    "news": 14,
    "research": 44,
    "opps": 1,
    "health": 19,
-   "errors": 1
+   "errors": 2
   }
  ]
 }
